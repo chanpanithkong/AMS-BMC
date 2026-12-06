@@ -71,7 +71,22 @@
       "DISPOSAL_REJECTED": "Disposal rejected",
       "DISPOSED": "Disposed",
       "SUPERSEDED": "Superseded",
-      "IMPORTED": "Lines imported"
+      "IMPORTED": "Lines imported",
+      "ACCESS_REQUESTED": "Access change requested",
+      "ACCESS_CHANGED": "Access updated",
+      "ACCESS_APPROVED": "Access change approved",
+      "ACCESS_REJECTED": "Access change rejected",
+      "DEACTIVATED": "Deactivated",
+      "UNLOCKED": "Account unlocked",
+      "MFA_RESET": "MFA reset",
+      "CHANGE_REQUESTED": "Change requested",
+      "CHANGE_APPROVED": "Change approved",
+      "CHANGE_REJECTED": "Change rejected",
+      "SOFT_CLOSED": "Soft-closed",
+      "OPENED": "Opened",
+      "CLOSED": "Closed",
+      "REOPEN_REQUESTED": "Reopen requested",
+      "REOPEN_REJECTED": "Reopen rejected"
     },
     "selectAll": "Select all",
     "next": "Next"
@@ -342,7 +357,12 @@
     "INSUFFICIENT_BALANCE": "Insufficient cash balance",
     "PAYMENT_NOT_APPROVED": "Payment must be approved before release.",
     "ALREADY_RELEASED": "This payment has already been released.",
-    "SUPPLIER_NOT_VERIFIED": "The supplier or its bank details are not verified, so it cannot be paid."
+    "SUPPLIER_NOT_VERIFIED": "The supplier or its bank details are not verified, so it cannot be paid.",
+    "REASON_REQUIRED": "A reason is required for this action.",
+    "CURRENCY_IN_USE": "This currency has posted transactions and cannot be removed or have its precision changed.",
+    "RECORD_IN_USE": "This record has transactions and cannot be deleted; deactivate it instead.",
+    "SELF_PERMISSION_CHANGE": "You cannot change your own roles, permissions, or account status.",
+    "SOD_CONFLICT": "This combination creates a segregation-of-duties conflict."
   },
   "finance": {
     "amount": {
@@ -984,7 +1004,10 @@
         "SUPPLIER_BANK": "Supplier bank details",
         "DEPRECIATION_RUN": "Depreciation run",
         "ASSET_DISPOSAL": "Asset disposal",
-        "BUDGET": "Budget"
+        "BUDGET": "Budget",
+        "USER_ACCESS": "User access change",
+        "ROLE_CHANGE": "Role permission change",
+        "SETTING_CHANGE": "System setting change"
       }
     },
     "ledger": {
@@ -2600,5 +2623,374 @@
     "financialNote": "Financial imports are all or nothing: one invalid row rejects the whole file.",
     "committed": "{count, plural, one {# record created} other {# records created}}",
     "another": "Import another file"
+  },
+  "admin": {
+    "saved": "Changes saved",
+    "pendingBadge": "Pending approval",
+    "modules": {
+      "auth": "Authentication",
+      "users": "Users",
+      "roles": "Roles & RBAC",
+      "org": "Organisation",
+      "coa": "Chart of Accounts",
+      "gl": "General Ledger",
+      "ar": "Accounts Receivable",
+      "ap": "Accounts Payable",
+      "cb": "Cash & Bank",
+      "exp": "Expenses",
+      "fa": "Fixed Assets",
+      "inv": "Inventory",
+      "tax": "Tax",
+      "bud": "Budgets",
+      "fx": "Foreign Exchange",
+      "cls": "Period Closure",
+      "rpt": "Financial Reports",
+      "dash": "Dashboard",
+      "wfl": "Workflow & Approvals",
+      "aud": "Audit Trail",
+      "imp": "Data Import",
+      "cfg": "System Settings"
+    },
+    "sod": {
+      "title": "Segregation of duties check",
+      "none": "No segregation-of-duties conflicts detected.",
+      "conflict": "Conflict: {description}"
+    },
+    "access": {
+      "roles": "Assigned roles",
+      "branches": "Branch scope",
+      "branchesHint": "Leave all unchecked to grant access to every branch in the company.",
+      "departments": "Department scope",
+      "departmentsHint": "Restricts department managers and budget views to selected departments.",
+      "cash": "Cash custody accounts",
+      "cashHint": "Restricts cashiers to their assigned cash boxes and petty cash floats.",
+      "limit": "Approval value limit (USD)",
+      "limitHint": "Maximum document value this user can approve, post, or release.",
+      "noLimit": "Unlimited authority",
+      "approvalNote": "Granting sensitive permissions or higher approval limits requires Business Owner approval.",
+      "save": "Save access scope",
+      "sentForApproval": "Change submitted for Business Owner approval",
+      "pending": "{by} requested roles ({roles}) with limit {limit} — awaiting Owner approval.",
+      "approveTitle": "Approve access change for {name}",
+      "rejectTitle": "Reject access change for {name}"
+    },
+    "users": {
+      "title": "Users",
+      "description": "Manage user accounts, role assignments, branch/department scopes, MFA status, and active sessions.",
+      "new": "New user",
+      "create": "Create user",
+      "created": "User {name} created",
+      "createHint": "New accounts receive the temporary password policy and are recorded in the audit trail.",
+      "search": "Username, full name, or email",
+      "allRoles": "All roles",
+      "notFound": "This user account does not exist.",
+      "mfaOn": "Enabled",
+      "mfaOff": "Off",
+      "selfNote": "For security, you cannot modify your own roles, permissions, or account status.",
+      "effective": "Effective permissions ({count})",
+      "noSessions": "No active sessions",
+      "thisSession": "current session",
+      "lastActivity": "last active {at}",
+      "revoke": "Revoke",
+      "noActivity": "No recent audit events",
+      "unlock": "Unlock account",
+      "resetMfa": "Reset MFA",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "deactivateTitle": "Deactivate user {name}",
+      "deactivateDescription": "Immediately revokes all active sessions. Historical postings remain intact.",
+      "activateTitle": "Reactivate user {name}",
+      "unlockTitle": "Unlock user {name}",
+      "mfaTitle": "Reset MFA for {name}",
+      "mfaDescription": "Clears the user's current authenticator secret so they can enroll a new device.",
+      "status": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive",
+        "LOCKED": "Locked"
+      },
+      "col": {
+        "username": "Username",
+        "name": "Full name",
+        "email": "Email",
+        "roles": "Roles",
+        "mfa": "2FA",
+        "lastLogin": "Last sign-in",
+        "sod": "SoD",
+        "status": "Status"
+      },
+      "form": {
+        "name": "Full name (English)",
+        "nameKm": "Full name (Khmer)",
+        "phone": "Phone number",
+        "language": "Preferred language",
+        "mfa": "Require two-step verification (TOTP)"
+      },
+      "tabs": {
+        "access": "Roles & Scope",
+        "profile": "Profile & History",
+        "sessions": "Active Sessions",
+        "activity": "Audit Activity"
+      }
+    },
+    "roles": {
+      "title": "Roles and Permissions",
+      "description": "Compare permissions across roles, inspect segregation-of-duties rules, and manage custom roles.",
+      "new": "Create custom role from template",
+      "copyFrom": "Copy permissions from",
+      "codeHint": "3–21 uppercase letters, digits, or underscores (e.g. SENIOR_ACCT)",
+      "create": "Create role",
+      "created": "Role {code} created",
+      "default": "System default",
+      "custom": "Custom (based on {base})",
+      "notFound": "This role does not exist.",
+      "matrix": "Permission matrix",
+      "sensitive": "Sensitive permission",
+      "sensitiveHint": "Shield icons mark sensitive permissions; adding them requires Business Owner approval.",
+      "willNeedApproval": "Includes sensitive permissions — will wait for Owner approval",
+      "save": "Save permissions",
+      "pending": "{by} requested {count} additional permission(s) — awaiting Owner approval.",
+      "approveTitle": "Approve permission changes for {code}",
+      "rejectTitle": "Reject permission changes for {code}",
+      "searchPermissions": "Filter permission codes…",
+      "selectRole": "Select role to edit",
+      "views": {
+        "label": "RBAC view mode",
+        "directory": "Role Directory",
+        "matrix": "Cross-Role Matrix",
+        "editor": "Inline Role Editor"
+      },
+      "kpi": {
+        "totalRoles": "Configured roles",
+        "totalPermissions": "System permissions",
+        "sensitivePermissions": "Sensitive controls",
+        "pendingApprovals": "Awaiting Owner"
+      },
+      "col": {
+        "code": "Role code",
+        "name": "Role name",
+        "type": "Origin",
+        "coverage": "Coverage",
+        "permissions": "Permissions",
+        "permission": "Permission / Module",
+        "users": "Users"
+      }
+    }
+  },
+  "audit": {
+    "title": "Audit Trail",
+    "description": "Immutable, hash-chained record of security, configuration, workflow, and financial posting events.",
+    "export": "Export CSV",
+    "search": "Event type, record ID, user, or reason",
+    "dateFrom": "From date",
+    "dateTo": "To date",
+    "allUsers": "All users",
+    "allEntities": "All entity types",
+    "allOutcomes": "All outcomes",
+    "integrityOk": "SHA-256 hash chain verified across {count} events (checked {at}).",
+    "integrityBroken": "Tamper alert: hash chain mismatch detected at sequence #{sequence}!",
+    "sequence": "Sequence #{sequence}",
+    "device": "Client / User-Agent",
+    "correlation": "Correlation ID",
+    "changes": "Field-level before / after values",
+    "noChanges": "No field-level value diff recorded for this event.",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "hash": "Event SHA-256",
+    "previousHash": "Previous SHA-256",
+    "col": {
+      "time": "Timestamp",
+      "user": "Actor",
+      "event": "Event",
+      "entity": "Entity",
+      "entityId": "Record ID",
+      "company": "Company",
+      "branch": "Branch",
+      "ip": "IP address",
+      "reason": "Reason",
+      "outcome": "Outcome"
+    },
+    "outcome": {
+      "SUCCESS": "Success",
+      "DENIED": "Denied",
+      "FAILED": "Failed"
+    }
+  },
+  "settings": {
+    "title": "System Settings",
+    "description": "Company profile, organisation structure, currencies, numbering sequences, approval routing, and automated backups.",
+    "navLabel": "Settings groups",
+    "notFound": "Settings group not found.",
+    "readOnlyBadge": "Managed automatically",
+    "sentForApproval": "Critical setting change submitted for Business Owner approval",
+    "pendingBanner": "{by} requested changes to ({fields}): \"{reason}\" — awaiting Owner decision.",
+    "reasonLabel": "Reason for change",
+    "reasonPlaceholder": "Required when modifying critical control fields…",
+    "criticalHint": "Critical fields requiring Owner approval: {fields}",
+    "approveTitle": "Approve changes to {group}",
+    "rejectTitle": "Reject changes to {group}",
+    "kpi": {
+      "groups": "Configuration groups",
+      "pending": "Pending Owner approval",
+      "version": "Group revision",
+      "mode": "Group status"
+    },
+    "categories": {
+      "org": "Organisation & Periods",
+      "accounting": "Accounting & Controls",
+      "operations": "Workflows & Operations"
+    },
+    "col": {
+      "code": "Code",
+      "name": "Name (English)",
+      "nameKm": "Name (Khmer)",
+      "active": "Active"
+    },
+    "groups": {
+      "company": {
+        "title": "Company",
+        "description": "Legal registration, base currency, control accounts, and segregation-of-duties posture."
+      },
+      "branches": {
+        "title": "Branches",
+        "description": "Operating locations used for transaction tagging, scoping, and branch reporting."
+      },
+      "departments": {
+        "title": "Departments",
+        "description": "Cost centres for expense allocation, budget control, and departmental reporting."
+      },
+      "fiscal-years": {
+        "title": "Fiscal Years",
+        "description": "Annual accounting calendars and their twelve monthly posting periods."
+      },
+      "currencies": {
+        "title": "Currencies",
+        "description": "Active transaction currencies and decimal precision rules."
+      },
+      "numbering": {
+        "title": "Document Numbering",
+        "description": "Concurrency-safe prefixes, patterns, and next sequence counters per document type."
+      },
+      "approval-rules": {
+        "title": "Approval Rules",
+        "description": "Value-tiered workflow routing steps across journals, invoices, payments, and expenses."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Escalation timers, payable reminders, budget alerts, and delivery channels."
+      },
+      "statement-mapping": {
+        "title": "Statement Mapping",
+        "description": "Account code ranges mapped onto Balance Sheet and Income Statement sections."
+      },
+      "templates": {
+        "title": "Document Templates",
+        "description": "Bilingual headers, footers, and branding printed on invoices and vouchers."
+      },
+      "dimensions": {
+        "title": "Dimensions",
+        "description": "Analytical tracking tags such as projects and campaigns."
+      },
+      "backup-status": {
+        "title": "Backup Status",
+        "description": "Daily compressed PostgreSQL backup health, retention policy, and logical snapshot export."
+      }
+    },
+    "company": {
+      "name": "Legal name (English)",
+      "nameKm": "Legal name (Khmer)",
+      "taxId": "VAT TIN / Tax registration",
+      "baseCurrency": "Base functional currency",
+      "baseCurrencyHint": "Locked once the first journal entry is posted.",
+      "address": "Registered address",
+      "retainedEarnings": "Retained earnings account",
+      "roundingAccount": "Rounding differences account",
+      "fxGainAccount": "Realised FX gain account",
+      "fxLossAccount": "Realised FX loss account",
+      "blockUnverifiedTax": "Block unverified tax codes",
+      "blockUnverifiedTaxHint": "Prevents posting invoices that reference unverified tax rates.",
+      "reducedSod": "Reduced segregation-of-duties mode",
+      "reducedSodHint": "For small teams; self-approvals are flagged in exception reports."
+    },
+    "fiscalYears": {
+      "periods": "Periods",
+      "closed": "Closed",
+      "openNext": "Open next fiscal year",
+      "opened": "Next fiscal year opened with 12 monthly periods"
+    },
+    "currencies": {
+      "symbol": "Symbol",
+      "decimals": "Decimals"
+    },
+    "numbering": {
+      "docType": "Document type",
+      "prefix": "Prefix",
+      "pattern": "Format pattern",
+      "next": "Next number"
+    },
+    "approvalRules": {
+      "above": "Amount above (USD)",
+      "steps": "Required approver roles"
+    },
+    "notifications": {
+      "escalationHours": "Approval escalation threshold (hours)",
+      "upcomingPayablesDays": "Upcoming payables reminder window (days)",
+      "event": "Trigger event",
+      "inApp": "In-app bell",
+      "email": "Email digest"
+    },
+    "mapping": {
+      "section": "Financial statement section"
+    },
+    "templates": {
+      "logoText": "Brand monogram / logo text",
+      "showKhmer": "Print bilingual Khmer + English labels",
+      "invoiceHeader": "Invoice header line",
+      "invoiceFooter": "Invoice payment instructions footer",
+      "receiptFooter": "Official receipt signature footer"
+    },
+    "backup": {
+      "healthy": "Automated daily pg_dump backup pipeline active",
+      "downloadSnapshot": "Export snapshot (.json.gz)",
+      "exported": "Encrypted logical snapshot downloaded",
+      "lastSuccess": "Last verified backup",
+      "lastStatus": "Pipeline status",
+      "retention": "Retention policy",
+      "restoreTest": "Last restore drill",
+      "latestArchive": "Latest archive file",
+      "ledgerCounts": "Live database counts",
+      "countsSummary": "{accounts} accounts · {journals} journals · {audits} audit events"
+    }
+  },
+  "profile": {
+    "title": "My Profile",
+    "description": "Manage your personal details, display formatting preferences, password, and two-step verification.",
+    "tabs": {
+      "account": "Account & Sessions",
+      "password": "Change Password",
+      "mfa": "Two-Step Verification"
+    },
+    "password": {
+      "title": "Change Password",
+      "description": "Update your password. Other active sessions will be signed out automatically.",
+      "current": "Current password",
+      "policyHint": "At least 12 characters including uppercase, lowercase, and a number.",
+      "submit": "Update password",
+      "changed": "Your password has been updated."
+    },
+    "mfa": {
+      "title": "Two-Step Verification (2FA)",
+      "description": "Protect your account with an RFC 6238 TOTP authenticator app (Google Authenticator, Authy, 1Password).",
+      "statusEnabled": "Two-step verification is active on your account",
+      "statusDisabled": "Two-step verification is not yet enabled",
+      "mandatoryNote": "Mandatory for Business Owner, Finance Manager, and System Administrator roles.",
+      "beginSetup": "Set up authenticator app",
+      "scanInstructions": "Scan this QR code with your authenticator app, then enter the 6-digit code below to confirm.",
+      "manualSecret": "Manual setup key (Base32)",
+      "verifyAndEnable": "Verify & enable 2FA",
+      "disable": "Disable 2FA",
+      "enabledToast": "Two-step verification enabled",
+      "disabledToast": "Two-step verification disabled"
+    }
   }
 }

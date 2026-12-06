@@ -1,0 +1,139 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ams
+      POSTGRES_PASSWORD: ams_secret
+      POSTGRES_DB: ams_db
+      TZ: Asia/Phnom_Penh
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ams -d ams_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  pg_backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ams_secret
+      TZ: Asia/Phnom_Penh
+    volumes:
+      - pg_backups:/backups
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        echo "[pg_backup] Automated daily compressed backup sidecar started (14-day retention)..."
+        while true; do
+          TS=$$(date +%Y%m%d_%H%M%S)
+          OUT="/backups/prod_$${TS}.dump.gz"
+          if pg_dump -h postgres -U ams -d ams_db -Fc | gzip > "$$OUT"; then
+            echo "[pg_backup] Created backup archive $$OUT"
+          else
+            echo "[pg_backup] ERROR: pg_dump failed at $$TS" >&2
+          fi
+          find /backups -name "prod_*.dump.gz" -mtime +14 -delete
+          sleep 86400
+        done
+
+  minio:
+    image: bitnamilegacy/minio:latest
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+      MINIO_DEFAULT_BUCKETS: ams-attachments
+    ports:
+      - "9090:9000"
+      - "9091:9001"
+    volumes:
+      - minio_data:/bitnami/minio/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://ams:ams_secret@postgres:5432/ams_db
+      JWT_SECRET_KEY: ams-enterprise-jwt-secret-key-production-ready-2027
+      MINIO_ENDPOINT: minio:9000
+      MINIO_PUBLIC_ENDPOINT: localhost:9090
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin123
+      MINIO_BUCKET: ams-attachments
+      BACKUP_DIR: /backups
+      STORAGE_DIR: /app/storage
+      AUTO_SEED: "true"
+      CORS_ORIGINS: http://localhost:8088,http://localhost:8080,http://localhost:3000,http://localhost
+    volumes:
+      - pg_backups:/backups:ro
+      - backend_storage:/app/storage
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_MODE: live
+      NEXT_PUBLIC_API_BASE_URL: /api/v1
+      NEXT_PUBLIC_FEATURE_INVENTORY: "true"
+      BACKEND_INTERNAL_URL: http://backend:8000
+    expose:
+      - "3000"
+
+  nginx:
+    image: nginx:1.25-alpine
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    ports:
+      - "8088:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+
+volumes:
+  pg_data:
+  pg_backups:
+  minio_data:
+  backend_storage:

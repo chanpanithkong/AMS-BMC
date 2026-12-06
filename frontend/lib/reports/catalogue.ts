@@ -56,7 +56,7 @@ export const REPORT_CATALOGUE: CatalogueEntry[] = [
   r("RPT-31", "subledger-reconciliation", "controls", "rpt.controls", ["as_of"]),
   r("RPT-28", "reopened-period-postings", "controls", "rpt.controls", ["range"]),
   r("RPT-30", "self-approval-exceptions", "controls", "rpt.controls", ["range"]),
-  r("RPT-23", "audit-trail", "controls", "aud.view", [], { phase: 7 }),
+  r("RPT-23", "audit-trail", "controls", "aud.view", [], { path: "/audit-trail" }),
 ];
 
 export const CATEGORY_ORDER: ReportCategory[] = ["statements", "ledger", "receivables", "payables", "cash", "analysis", "tax", "assets", "controls"];

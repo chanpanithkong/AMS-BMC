@@ -5,7 +5,7 @@ Source: `docs/AMS-SRS-001` §13. Where the SRS gives no payload, the shape here 
 and is marked `// ASSUMPTION` in the code. TypeScript types live in `lib/api/types/`; endpoint functions in
 `lib/api/endpoints/`; the mock implementation in `mocks/handlers/`.
 
-This file covers the endpoints the UI calls **as of Phase 3**. Each later phase adds its resources here.
+This file covers all endpoints across **Phases 1 to 7 (complete)**, matching both the browser MSW mock (`frontend/mocks/handlers/`) and the live FastAPI + PostgreSQL 16 backend (`backend/app/api/v1/`).
 
 ## Conventions the client follows (SRS §13.1)
 
@@ -369,6 +369,55 @@ Types: `lib/api/types/assets.ts`, `lib/api/types/planning.ts`. Endpoint function
 
 `GET /reports/{slug}` now also serves `fixed-asset-register`, `depreciation-schedule` and `budget-vs-actual`. `GET /approvals` adds `DEPRECIATION_RUN`, `ASSET_DISPOSAL` and `BUDGET`. `GET /expenses/spending` now returns the approved budget and what remains.
 
+## Endpoints added in Phase 7
+
+Types: `lib/api/types/admin.ts`, `lib/api/endpoints/auth.ts`. Endpoint functions: `lib/api/endpoints/admin.ts`, `lib/api/endpoints/auth.ts`. Backend router: `backend/app/api/v1/admin.py`, `backend/app/api/v1/auth.py`. Calls marked † send an `Idempotency-Key`.
+
+### Users, roles and permissions (SCR-16, §6.1–§6.2)
+
+| Method | Path | Request | Response | Errors |
+|---|---|---|---|---|
+| GET / POST | `/users` | `status`, `role`, `search`, cursor; `AdminUserInput & AccessScope` | `Page<AdminUser>` / `AdminUser` (201) | `422 VALIDATION_ERROR`, `409 DUPLICATE_RECORD` |
+| GET / PATCH | `/users/{id}` | `AdminUserInput` + `If-Match` | `AdminUser` | `404 NOT_FOUND`, `409 VERSION_CONFLICT` |
+| PUT | `/users/{id}/access` | `AccessScope` + `If-Match` | `AdminUser` (`pending` set when sensitive permissions or higher limits need `OWNER` approval) | `403 SELF_PERMISSION_CHANGE`, `422 SOD_CONFLICT`, `409 VERSION_CONFLICT` |
+| POST † | `/users/{id}/access/decision` | `{ action: "approve" \| "reject", comment? }` | `AdminUser` | `403 SOD_VIOLATION`, `403 SELF_PERMISSION_CHANGE` |
+| POST | `/users/{id}/status`, `/unlock`, `/reset-mfa` | `{ status?, reason }` | `AdminUser` (deactivating revokes active sessions) | `422 REASON_REQUIRED`, `403 SELF_PERMISSION_CHANGE` |
+| GET / DELETE | `/users/{id}/sessions[/{sessionId}]` | — | `{ data: UserSession[] }` | |
+| GET | `/users/{id}/activity` | `limit`, cursor | `Page<AuditEvent>` | |
+| GET | `/permissions` | — | `{ data: string[], sensitive: string[] }` | `users.view` |
+| GET / POST | `/roles` | `{ code, name, name_km, description, copy_from }` | `Page<Role>` / `Role` (201) | `422 VALIDATION_ERROR` |
+| GET / PUT | `/roles/{code}` | `{ permissions, name?, name_km?, description?, is_active? }` + `If-Match` | `Role` (`pending` when sensitive permissions are added) | `403 SELF_PERMISSION_CHANGE`, `422 SOD_CONFLICT`, `409 VERSION_CONFLICT` |
+| POST † | `/roles/{code}/decision` | `{ action: "approve" \| "reject", comment? }` | `Role` | `403 SOD_VIOLATION` |
+
+### Self-service profile, password and TOTP MFA (`/profile/*`, §6.1)
+
+| Method | Path | Request | Response | Errors |
+|---|---|---|---|---|
+| GET / PATCH | `/auth/me` | `{ full_name?, full_name_km?, phone?, locale?, date_format?, negative_style? }` | `MeProfile` | A-21 |
+| GET / DELETE | `/auth/sessions[/{sessionId}]` | — | `{ data: UserSession[] }` | A-21 |
+| GET | `/auth/activity` | — | `Page<AuditEvent>` | A-21 |
+| POST | `/auth/password/change` | `{ current_password, new_password }` | `204` | `401 INVALID_CREDENTIALS`, `422 VALIDATION_ERROR` (≥ 12 chars, upper, lower, digit, symbol) |
+| POST | `/auth/mfa/setup` | — | `{ secret, otpauth_uri, qr_svg }` | A-22 |
+| POST | `/auth/mfa/enable`, `/auth/mfa/disable` | `{ otp }` | `{ mfa_enabled: boolean }` | `401 INVALID_OTP`, `403 FORBIDDEN` (mandatory MFA role cannot disable) |
+
+### Audit trail, system settings, attachments and backups (SCR-18, SCR-19, §6.18, §6.20, §6.22)
+
+| Method | Path | Request | Response | Errors |
+|---|---|---|---|---|
+| GET | `/audit-logs`, `/audit-logs/{id}` | `date_from`, `date_to`, `user_id`, `event_type`, `entity_type`, `entity_id`, `outcome`, `search`, cursor | `Page<AuditEvent>` / `AuditEvent` | `403 FORBIDDEN` (`aud.view`) |
+| GET | `/audit-logs/integrity` | — | `{ ok, checked_at, events, broken_at }` | `aud.view` (A-23) |
+| POST | `/audit-logs/export` | query filters | `text/csv` attachment (`audit-trail.csv`); logs `audit-logs.export` | `aud.export` |
+| GET | `/settings`, `/settings/{group}` | — | `{ data: SettingsSummary[] }` / `SettingsGroup` | `cfg.view` (A-24) |
+| PUT | `/settings/{group}` | `{ value, reason?, version? }` + `If-Match` | `SettingsGroup` (`pending` when critical fields change) | `422 REASON_REQUIRED`, `409 CURRENCY_IN_USE`, `409 RECORD_IN_USE`, `409 VERSION_CONFLICT` |
+| POST † | `/settings/{group}/decision` | `{ action: "approve" \| "reject", comment? }` | `SettingsGroup` | `403 SOD_VIOLATION` (`cfg.approve`) |
+| POST | `/settings/fiscal-years/next` | — | `SettingsGroup` (201; creates 12 monthly periods) | `409 DUPLICATE_RECORD` |
+| GET | `/attachments/{id}/presigned` | — | `{ id, file_name, content_type, size, expires_in: 900, url }` | `404 NOT_FOUND` (A-25) |
+| GET | `/documents/{doc_type}/{doc_id}/pdf` | — | `application/pdf` voucher/invoice | `404 NOT_FOUND` |
+| GET | `/system/health` | — | `{ status, checked_at, counts, integrations: { MINIO, PG_BACKUP } }` | `cfg.view` |
+| POST | `/system/backup/export` | — | `application/gzip` JSON ledger snapshot (`ams_snapshot.json.gz`) | `cfg.manage` |
+
+`GET /approvals` now also returns `USER_ACCESS`, `ROLE_CHANGE` and `SETTING_CHANGE` items for `OWNER`.
+
 ## Shared shapes used by later phases
 
 Defined now in `lib/api/types/common.ts` because Phase 1 components render them.
@@ -422,6 +471,11 @@ The rest are derived from the §4.3 matrix and need confirmation against the bac
 | A-18 | Budget lines are saved with `PUT /budgets/{id}/lines`; budget use comes from `GET /budgets/use`. | §13.3 lists `/budgets (+ /submit, /approve)` only. | `lib/api/endpoints/assets.ts` |
 | A-19 | FX revaluation covers foreign-currency cash and bank accounts, using the transaction rate of the period's last day as the closing rate; open receivables and payables are listed, not revalued. | BR-FX-004 leaves the selection to configuration; closing rates are not kept yet (D-11, D-12). | `mocks/handlers/fxrevaluation.ts` |
 | A-20 | The import wizard reads CSV in the browser and sends mapped rows (`POST /imports`), then commits (`/imports/{id}/commit`) or rolls back. Excel files are for the backend. | §6.21 accepts .xlsx and .csv; the front end has no spreadsheet reader. | `components/imp/imports.tsx` |
+| A-21 | Self-service profile, active sessions and login activity live at `/auth/me`, `/auth/sessions` and `/auth/activity` so users without `users.view` can manage their own preferences and sessions. | §6.1 requires user preferences and session revocation without granting admin access. | `lib/api/endpoints/auth.ts` |
+| A-22 | TOTP 2FA enrollment uses `/auth/mfa/setup` (returning `secret`, `otpauth_uri` and an SVG QR code) followed by `/auth/mfa/enable` and `/auth/mfa/disable` with a 6-digit OTP. | §6.1 requires TOTP MFA enrollment; §13.3 does not specify enrollment paths. | `components/auth/profile-pages.tsx` |
+| A-23 | `GET /audit-logs/integrity` verifies the SHA-256 hash chain server-side and returns `{ ok, checked_at, events, broken_at }`. | FR-AUD-007 requires tamper verification on SCR-18. | `components/admin/audit-trail.tsx` |
+| A-24 | System settings are organized into 12 named groups under `/settings/{group}` with `/settings/{group}/decision` for Owner approval of critical fields. | §6.22 groups settings by domain; SCR-19 edits one group at a time. | `components/settings/settings-workspace.tsx` |
+| A-25 | Private MinIO S3 attachments are downloaded via 15-minute presigned URLs from `GET /attachments/{id}/presigned`. | §6.20 forbids public object-storage buckets and requires short-lived signed URLs. | `backend/app/api/v1/admin.py` |
 
 ## Mock backend behaviour (for demos and tests)
 

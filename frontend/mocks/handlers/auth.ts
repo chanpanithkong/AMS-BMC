@@ -130,6 +130,104 @@ export const authHandlers = [
     }
     return new HttpResponse(null, { status: 204 });
   }),
+
+  route("get", "/auth/me", null, ({ user }) =>
+    HttpResponse.json({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      full_name: user.full_name,
+      full_name_km: user.full_name_km,
+      phone: user.phone ?? "",
+      locale: user.locale,
+      date_format: user.date_format,
+      negative_style: user.negative_style,
+      mfa_enabled: user.mfa_enabled,
+      mfa_mandatory: user.roles.some((r) => ["OWNER", "FINMGR", "SYSADMIN"].includes(r)),
+      roles: user.roles,
+      permissions: user.permissions,
+      last_login_at: user.last_login_at ?? null,
+    }),
+  ),
+
+  route<Record<string, string>>("patch", "/auth/me", null, ({ user, body }) => {
+    if (body?.full_name?.trim()) user.full_name = body.full_name.trim();
+    if (body?.full_name_km !== undefined) user.full_name_km = body.full_name_km;
+    if (body?.phone !== undefined) user.phone = body.phone;
+    if (body?.locale === "en" || body?.locale === "km") user.locale = body.locale;
+    if (body?.date_format) user.date_format = body.date_format as MockUser["date_format"];
+    if (body?.negative_style === "brackets" || body?.negative_style === "minus") user.negative_style = body.negative_style;
+    return HttpResponse.json({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      full_name: user.full_name,
+      full_name_km: user.full_name_km,
+      phone: user.phone ?? "",
+      locale: user.locale,
+      date_format: user.date_format,
+      negative_style: user.negative_style,
+      mfa_enabled: user.mfa_enabled,
+      mfa_mandatory: user.roles.some((r) => ["OWNER", "FINMGR", "SYSADMIN"].includes(r)),
+      roles: user.roles,
+      permissions: user.permissions,
+      last_login_at: user.last_login_at ?? null,
+    });
+  }),
+
+  route<{ current_password: string; new_password: string }>("post", "/auth/password/change", null, ({ user, body }) => {
+    if (body?.current_password !== user.password) return fail(401, "INVALID_CREDENTIALS", "Incorrect current password");
+    if ((body?.new_password ?? "").length < 12) {
+      return fail(422, "VALIDATION_ERROR", "Password must be at least 12 characters.", [
+        { field: "new_password", issue: "too_short", message: "Password must be at least 12 characters." },
+      ]);
+    }
+    user.password = body.new_password;
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  route("post", "/auth/mfa/setup", null, ({ user }) => {
+    const secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
+    const uri = `otpauth://totp/AMS:${user.username}?secret=${secret}&issuer=AMS`;
+    const qr_svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="160" height="160"><rect width="120" height="120" fill="#fff"/><rect x="12" y="12" width="32" height="32" fill="#111"/><rect x="76" y="12" width="32" height="32" fill="#111"/><rect x="12" y="76" width="32" height="32" fill="#111"/><rect x="52" y="52" width="24" height="24" fill="#111"/></svg>`;
+    return HttpResponse.json({ secret, otpauth_uri: uri, qr_svg });
+  }),
+
+  route<{ otp: string }>("post", "/auth/mfa/enable", null, ({ user, body }) => {
+    if (body?.otp !== DEMO_OTP) return fail(401, "INVALID_OTP", "Invalid verification code");
+    user.mfa_enabled = true;
+    return HttpResponse.json({ mfa_enabled: true });
+  }),
+
+  route<{ otp: string }>("post", "/auth/mfa/disable", null, ({ user, body }) => {
+    if (user.roles.some((r) => ["OWNER", "FINMGR", "SYSADMIN"].includes(r))) {
+      return fail(409, "INVALID_STATE_TRANSITION", "MFA is mandatory for your role.");
+    }
+    if (body?.otp !== DEMO_OTP) return fail(401, "INVALID_OTP", "Invalid verification code");
+    user.mfa_enabled = false;
+    return HttpResponse.json({ mfa_enabled: false });
+  }),
+
+  route("get", "/auth/sessions", null, ({ user, request }) => {
+    const cur = sessionOf(request);
+    return HttpResponse.json({
+      data: db().sessions.filter((s) => s.user_id === user.id).map((s) => ({ ...s, current: s.id === cur })),
+    });
+  }),
+
+  route("delete", "/auth/sessions/:sessionId", null, ({ user, params, request }) => {
+    const cur = sessionOf(request);
+    db().sessions = db().sessions.filter((s) => !(s.user_id === user.id && s.id === params.sessionId));
+    return HttpResponse.json({
+      data: db().sessions.filter((s) => s.user_id === user.id).map((s) => ({ ...s, current: s.id === cur })),
+    });
+  }),
+
+  route("get", "/auth/activity", null, ({ user }) =>
+    HttpResponse.json({
+      data: [...db().auditLogs].filter((a) => a.user_id === user.id).reverse().slice(0, 30),
+    }),
+  ),
 ];
 
 let sessionCounter = 0;

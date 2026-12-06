@@ -51,8 +51,8 @@ export function UsersPage() {
     { id: "email", header: t("admin.users.col.email"), cell: ({ row }) => row.original.email },
     { id: "roles", header: t("admin.users.col.roles"), cell: ({ row }) => <span className="block min-w-40">{row.original.roles.map(roleName).join(", ")}{row.original.pending && <span className="ml-1 rounded border border-warning/40 px-1 text-xs text-warning">{t("admin.pendingBadge")}</span>}</span> },
     { id: "mfa", header: t("admin.users.col.mfa"), cell: ({ row }) => (row.original.mfa_enabled ? t("admin.users.mfaOn") : t("admin.users.mfaOff")) },
-    { id: "last", header: t("admin.users.col.lastLogin"), cell: ({ row }) => <span className="tabular-nums whitespace-nowrap">{row.original.last_login_at ? format.dateTime(row.original.last_login_at) : "â€”"}</span> },
-    { id: "sod", header: t("admin.users.col.sod"), cell: ({ row }) => (row.original.sod_conflicts.length ? <span className="inline-flex items-center gap-1 text-warning"><ShieldAlert className="size-3.5" aria-hidden />{row.original.sod_conflicts.length}</span> : "â€”") },
+    { id: "last", header: t("admin.users.col.lastLogin"), cell: ({ row }) => <span className="tabular-nums whitespace-nowrap">{row.original.last_login_at ? format.dateTime(row.original.last_login_at) : "—"}</span> },
+    { id: "sod", header: t("admin.users.col.sod"), cell: ({ row }) => (row.original.sod_conflicts.length ? <span className="inline-flex items-center gap-1 text-warning"><ShieldAlert className="size-3.5" aria-hidden />{row.original.sod_conflicts.length}</span> : "—") },
     { id: "status", header: t("admin.users.col.status"), cell: ({ row }) => <StatusBadge status={row.original.status === "LOCKED" ? "BLOCKED" : row.original.status} /> },
   ];
   return (
@@ -175,7 +175,7 @@ function ProfileFields({ value, onChange, errors, withUsername, disabled }: { va
       {f("email", t("admin.users.col.email"), "email", true)}
       {f("phone", t("admin.users.form.phone"))}
       <FormField id="u-locale" label={t("admin.users.form.language")}>
-        <NativeSelect id="u-locale" value={value.locale} disabled={disabled} onChange={(e) => onChange({ ...value, locale: e.target.value as "en" | "km" })}><option value="en">English</option><option value="km">ážáŸ’áž˜áŸ‚ážš</option></NativeSelect>
+        <NativeSelect id="u-locale" value={value.locale} disabled={disabled} onChange={(e) => onChange({ ...value, locale: e.target.value as "en" | "km" })}><option value="en">{t("shell.language.en")}</option><option value="km">{t("shell.language.km")}</option></NativeSelect>
       </FormField>
       <label className="flex items-center gap-2 self-end text-sm"><Checkbox checked={value.mfa_enabled} disabled={disabled} onCheckedChange={(v) => onChange({ ...value, mfa_enabled: v === true })} />{t("admin.users.form.mfa")}</label>
     </section>
@@ -252,7 +252,7 @@ function UserView({ user: u }: { user: AdminUser }) {
           {can.manage && !self && !u.pending && <div className="flex justify-end"><Button onClick={() => { setFailure(null); saveAccess.mutate(); }} disabled={saveAccess.isPending} data-testid="access-save"><Save aria-hidden />{t("admin.access.save")}</Button></div>}
           <section className="rounded-xl border bg-card p-4 text-sm" aria-labelledby="perm-title">
             <h2 id="perm-title" className="mb-1 font-semibold">{t("admin.users.effective", { count: u.permissions.length })}</h2>
-            <p className="font-mono text-xs leading-relaxed text-muted-foreground">{u.permissions.join(" Â· ")}</p>
+            <p className="font-mono text-xs leading-relaxed text-muted-foreground">{u.permissions.join(" · ")}</p>
           </section>
         </TabsContent>
         <TabsContent value="profile" className="space-y-3">
@@ -265,7 +265,7 @@ function UserView({ user: u }: { user: AdminUser }) {
             <ul className="divide-y rounded-lg border text-sm" data-testid="sessions">
               {sessions.data.data.map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                  <span><span className="block font-medium">{s.device.slice(0, 60)}{s.current && ` (${t("admin.users.thisSession")})`}</span><span className="text-xs text-muted-foreground">{s.ip} Â· {t("admin.users.lastActivity", { at: format.dateTime(s.last_activity_at) })}</span></span>
+                  <span><span className="block font-medium">{s.device.slice(0, 60)}{s.current && ` (${t("admin.users.thisSession")})`}</span><span className="text-xs text-muted-foreground">{s.ip} · {t("admin.users.lastActivity", { at: format.dateTime(s.last_activity_at) })}</span></span>
                   {can.manage && <Button size="sm" variant="ghost" onClick={() => revoke.mutate(s.id)}><LogOut aria-hidden />{t("admin.users.revoke")}</Button>}
                 </li>
               ))}
@@ -275,7 +275,7 @@ function UserView({ user: u }: { user: AdminUser }) {
         <TabsContent value="activity">
           {activity.isPending ? <TableSkeleton rows={4} /> : activity.isError ? <ErrorState error={activity.error} onRetry={() => activity.refetch()} /> : (
             <ul className="divide-y rounded-lg border text-sm">
-              {activity.data.data.slice(0, 50).map((e) => <li key={e.id} className="flex flex-wrap justify-between gap-2 px-3 py-1.5"><span>{e.event_type} {e.entity_id && <span className="text-muted-foreground">Â· {e.entity_id}</span>}</span><span className="tabular-nums text-muted-foreground">{format.dateTime(e.at)} Â· {e.outcome}</span></li>)}
+              {activity.data.data.slice(0, 50).map((e) => <li key={e.id} className="flex flex-wrap justify-between gap-2 px-3 py-1.5"><span>{e.event_type} {e.entity_id && <span className="text-muted-foreground">· {e.entity_id}</span>}</span><span className="tabular-nums text-muted-foreground">{format.dateTime(e.at)} · {e.outcome}</span></li>)}
               {activity.data.data.length === 0 && <li className="px-3 py-2 text-muted-foreground">{t("admin.users.noActivity")}</li>}
             </ul>
           )}

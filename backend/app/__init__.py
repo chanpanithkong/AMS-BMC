@@ -1,0 +1,1 @@
+"""AMS-BMC FastAPI Backend."""

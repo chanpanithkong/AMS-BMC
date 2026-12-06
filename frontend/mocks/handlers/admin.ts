@@ -11,10 +11,8 @@ import { asOutcome } from "./cashbank";
 // SRS §6.1 (users), §6.2 (roles, FR-RBAC-001..011), §6.18 (audit trail, FR-AUD-001..007), SCR-16, SCR-18.
 
 const now = () => new Date().toISOString();
-let counter = 0;
 const invalid = (details: { field: string; issue: string; message: string; value?: string }[]) => fail(422, "VALIDATION_ERROR", details[0].message, details);
 const selfChange = () => fail(403, "SELF_PERMISSION_CHANGE", "You cannot change your own permissions");
-const isOwner = (u: MockUser) => u.roles.includes("OWNER");
 
 const roleOf = (code: string) => db().roles.find((r) => r.code === code);
 /** Effective permissions and base roles of a set of assigned roles. */
@@ -371,5 +369,19 @@ export const adminHandlers = [
       .map((r) => r.map(csvCell).join(",")).join("\r\n");
     // The request itself is recorded as "audit-logs.export" by the audit layer (mocks/http.ts).
     return new HttpResponse(`﻿${body}\r\n`, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="audit-trail.csv"` } });
+  }),
+
+  route("get", "/system/health", "cfg.view", () =>
+    HttpResponse.json({
+      status: "HEALTHY",
+      checked_at: new Date().toISOString(),
+      counts: { users: db().users.length, accounts: db().accounts.length, journals: db().journals.length, audit_events: db().auditLogs.length },
+      integrations: { MINIO: { status: "UP" }, PG_BACKUP: { status: "UP", archive_count: 1 } },
+    }),
+  ),
+
+  route("post", "/system/backup/export", "cfg.manage", () => {
+    const payload = JSON.stringify({ exported_at: new Date().toISOString(), accounts_count: db().accounts.length, journals_count: db().journals.length }, null, 2);
+    return new HttpResponse(payload, { headers: { "Content-Type": "application/gzip", "Content-Disposition": `attachment; filename="ams_snapshot.json.gz"` } });
   }),
 ];

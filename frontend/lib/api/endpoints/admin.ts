@@ -45,4 +45,12 @@ export const settingsApi = {
   save: <T = unknown>(group: SettingsGroupId, value: T, version: number, reason?: string) => api.put<SettingsGroup<T>>(`/settings/${group}`, { value, reason }, version),
   decide: <T = unknown>(group: SettingsGroupId, action: Decision, comment: string, k: string) => api.post<SettingsGroup<T>>(`/settings/${group}/decision`, { action, comment }, key(k)),
   nextFiscalYear: () => api.post<SettingsGroup>("/settings/fiscal-years/next"),
+  systemHealth: (signal?: AbortSignal) =>
+    api.get<{
+      status: string;
+      checked_at: string;
+      counts: Record<string, number>;
+      integrations: Record<string, Record<string, unknown>>;
+    }>("/system/health", undefined, signal),
+  exportBackup: () => apiFetch<Blob>("/system/backup/export", { method: "POST", responseType: "blob" }),
 };

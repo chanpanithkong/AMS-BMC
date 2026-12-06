@@ -6,7 +6,7 @@ import type {
 } from "@/lib/api/types/journals";
 import { hasPermission } from "@/lib/rbac/permissions";
 import { db } from "../db";
-import { approvalRoute, buildLines, journalNumber, periodFor, totalsOf } from "../db/journals";
+import { buildLines, journalNumber, periodFor, totalsOf } from "../db/journals";
 import type { MockUser } from "../db/seed";
 import { audit, fail, idempotent, paginate, route, versionConflict, type Ctx } from "../http";
 import { journalRouteRoles } from "./settings";

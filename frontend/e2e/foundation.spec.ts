@@ -115,7 +115,8 @@ test.describe("roles and navigation", () => {
     await page.getByRole("button", { name: "Verify" }).click();
     await expect(page.getByTestId("dashboard")).toBeVisible();
     await page.goto("/en/admin/users");
-    await expect(page.getByTestId("coming-soon")).toContainText("Phase 7");
+    await expect(page.getByRole("heading", { name: "User Management" })).toBeVisible();
+    await expect(page.getByTestId("new-user")).toBeVisible();
     await page.goto("/en/accounting/journals");
     await expect(page).toHaveURL(/\/en\/403$/);
   });

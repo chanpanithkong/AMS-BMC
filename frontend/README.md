@@ -4,8 +4,7 @@ Web user interface of the Accounting Management System described in `docs/AMS-SR
 It is bilingual (English / Khmer) and multi-currency (USD, KHR and others). The backend is a separate FastAPI
 service at `/api/v1`; this repository contains the front end and a mock backend for demos and tests.
 
-**Status: Phases 1 to 6 (Foundation; General Ledger; Cash, Bank and Expenses; Receivables, Payables and Tax; Reporting and Dashboard; Fixed Assets, Budgets, FX Revaluation, Inventory and Imports) of 7.** See `docs/SCREEN_MAP.md` for what is built and `docs/DECISIONS.md` for
-assumptions. No legal, tax or accounting-framework compliance is claimed.
+**Status: All 7 Phases Complete (Foundation; General Ledger; Cash, Bank and Expenses; Receivables, Payables and Tax; Reporting and Dashboard; Fixed Assets, Budgets, FX Revaluation, Inventory and Imports; Administration, Audit Trail, System Settings and Full-Stack Docker Deployment).** See `../docs/SCREEN_MAP.md` for all built screens and `../docs/DECISIONS.md` for architecture decisions. No legal, tax or accounting-framework compliance is claimed.
 
 ## Run it
 
@@ -22,13 +21,20 @@ with seeded demo data. The login page shows a "Sign in as…" picker with one us
 password `Demo@1234`, and Owner, Finance Manager and System Administrator also need the demo MFA code shown on the
 verification step. Mock data resets on every full page reload.
 
-### Live mode
+### Live mode (FastAPI + PostgreSQL 16 + MinIO)
 
-Copy `.env.example` to `.env.local` and set:
+From the repository root, start the complete 6-container production stack (`postgres`, `pg_backup`, `minio`, `backend`, `frontend`, `nginx`):
+
+```bash
+docker compose up -d --build
+```
+
+Open http://localhost:8088 (seeded accounts use password `ChangeMe!2026` in live mode). To run Next.js locally against a running FastAPI backend, copy `../.env.example` to `.env.local` and set:
 
 ```
 NEXT_PUBLIC_API_MODE=live
-NEXT_PUBLIC_API_BASE_URL=https://your-host/api/v1
+NEXT_PUBLIC_API_BASE_URL=/api/v1
+BACKEND_INTERNAL_URL=http://localhost:8000
 ```
 
 The mock backend is then not loaded. `docs/API_CONTRACT.md` lists every endpoint and payload the UI expects,
@@ -42,6 +48,7 @@ including the assumptions made where the SRS gives no shape.
 | `NEXT_PUBLIC_CONFIRM_THRESHOLD` | `10000` | Amount above which critical actions need "I confirm" |
 | `NEXT_PUBLIC_FEATURE_INVENTORY` | `false` | Shows the Inventory Integration menu |
 | `NEXT_PUBLIC_MOCK_TODAY` | `2027-04-05` | Mock mode only: the business date of the demo data |
+| `BACKEND_INTERNAL_URL` | `http://localhost:8000` | Live mode server-side proxy target for `/api/v1/*` and `/health/*` |
 
 ## Scripts
 
@@ -84,4 +91,4 @@ proxy.ts                   locale redirect (Next.js 16 "proxy", formerly middlew
 - **This is Next.js 16** with Cache Components. Read `AGENTS.md` and the guides in `node_modules/next/dist/docs/`
   before changing routing or rendering code.
 
-Docker and deployment set-up are part of Phase 7.
+Docker Compose (`../docker-compose.yml`), Nginx (`../nginx/`), Alembic migrations (`../backend/alembic/`), and automated `pg_backup` are configured at the repository root.
