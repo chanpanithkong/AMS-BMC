@@ -8,9 +8,9 @@ import { useState } from "react";
 import { DataTable } from "@/components/data/data-table";
 import { FilterBar, useUrlFilters } from "@/components/data/filters";
 import { EmptyState } from "@/components/feedback/states";
+import { DateInput } from "@/components/finance/date-range-picker";
 import { NativeSelect, useErrorToast } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { PageHeader } from "@/components/feedback/states";
 import { adminApi, auditApi } from "@/lib/api/endpoints/admin";
@@ -81,8 +81,14 @@ export function AuditTrailPage() {
         </p>
       )}
       <FilterBar search={filters.search} onSearch={(search) => setFilters({ search })} searchPlaceholder={t("audit.search")} onClear={() => clear()} canClear={Object.values(filters).some(Boolean)}>
-        <label className="flex items-center gap-1 text-sm"><span className="text-muted-foreground">{t("common.from")}</span><Input type="date" className="w-auto" value={filters.date_from} onChange={(e) => setFilters({ date_from: e.target.value })} aria-label={t("audit.dateFrom")} /></label>
-        <label className="flex items-center gap-1 text-sm"><span className="text-muted-foreground">{t("common.to")}</span><Input type="date" className="w-auto" value={filters.date_to} onChange={(e) => setFilters({ date_to: e.target.value })} aria-label={t("audit.dateTo")} /></label>
+        <div className="space-y-1">
+          <label htmlFor="audit-from" className="block text-xs font-medium text-muted-foreground khmer-safe">{t("common.from")}</label>
+          <DateInput id="audit-from" className="w-38" value={filters.date_from} onValueChange={(date_from) => setFilters({ date_from })} aria-label={t("audit.dateFrom")} />
+        </div>
+        <div className="space-y-1">
+          <label htmlFor="audit-to" className="block text-xs font-medium text-muted-foreground khmer-safe">{t("common.to")}</label>
+          <DateInput id="audit-to" className="w-38" value={filters.date_to} onValueChange={(date_to) => setFilters({ date_to })} aria-label={t("audit.dateTo")} />
+        </div>
         {canUsers && (
           <NativeSelect className="w-auto" aria-label={t("audit.col.user")} value={filters.user_id} onChange={(e) => setFilters({ user_id: e.target.value })} data-testid="audit-user">
             <option value="">{t("audit.allUsers")}</option>

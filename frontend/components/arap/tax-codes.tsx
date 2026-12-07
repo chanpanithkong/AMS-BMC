@@ -6,12 +6,14 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useHistoryLabel } from "@/components/cb/use-cash-bank";
+import { PaginationBar, SortableTh, useTablePager } from "@/components/data/data-table";
 import { EmptyState, ErrorState, FormSkeleton, PageHeader, TableSkeleton } from "@/components/feedback/states";
 import { FormField, NativeSelect, useErrorToast } from "@/components/forms/field";
 import { AccountPicker } from "@/components/finance/account-picker";
 import { AmountInput } from "@/components/finance/amount";
 import { DateInput } from "@/components/finance/date-range-picker";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { HistoryPanel } from "@/components/workflow/approval";
 import { ConfirmActionDialog } from "@/components/workflow/confirm-action-dialog";
@@ -47,7 +49,14 @@ export function TaxCodesPage() {
   const nameOf = useNameOf();
   const companyId = useUiStore((s) => s.companyId);
   const query = useQuery({ queryKey: ["tax-codes", companyId], queryFn: ({ signal }) => taxCodesApi.list({}, signal) });
-  const head = "px-3 py-2 text-left text-xs font-medium text-muted-foreground whitespace-nowrap";
+  const pager = useTablePager(query.data?.data ?? [], {
+    defaultPageSize: 10,
+    extractors: {
+      name: (c) => nameOf(c),
+      rate: (c) => Number(c.current_rate),
+      active: (c) => (c.is_active ? "ACTIVE" : "INACTIVE"),
+    },
+  });
   return (
     <div className="min-w-0">
       <PageHeader icon={Percent} title={t("arap.tax.title")} description={t("arap.tax.description")}
@@ -56,27 +65,37 @@ export function TaxCodesPage() {
       {query.isPending && <TableSkeleton rows={5} />}
       {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
       {query.data && (
-        <div className="relative overflow-x-auto rounded-lg border">
-          <table className="w-full min-w-[48rem] text-sm" data-testid="tax-codes">
-            <caption className="sr-only">{t("arap.tax.title")}</caption>
-            <thead className="bg-muted/50"><tr>
-              {["code", "name", "kind", "method", "rate", "account", "verification", "active"].map((c) => <th key={c} scope="col" className={cn(head, c === "rate" && "text-right")}>{t(`arap.tax.col.${c}`)}</th>)}
-            </tr></thead>
-            <tbody>
-              {query.data.data.map((c) => (
-                <tr key={c.id} className="cursor-pointer border-t hover:bg-muted/40" onClick={() => router.push(`/tax/codes/${c.id}`)} data-testid={`tax-row-${c.code}`}>
-                  <td className="px-3 py-2"><AppLink href={`/tax/codes/${c.id}`} className="font-medium text-primary hover:underline" onClick={(e) => e.stopPropagation()}>{c.code}</AppLink></td>
-                  <td className="px-3 py-2">{nameOf(c)}</td>
-                  <td className="px-3 py-2">{t(`arap.tax.kind.${c.kind}`)}</td>
-                  <td className="px-3 py-2">{t(`arap.tax.method.${c.method}`)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{D(c.current_rate).toFixed()} %</td>
-                  <td className="px-3 py-2 tabular-nums">{c.account_code ?? "—"}</td>
-                  <td className="px-3 py-2"><StatusBadge status={c.verification} /></td>
-                  <td className="px-3 py-2"><StatusBadge status={c.is_active ? "ACTIVE" : "INACTIVE"} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="space-y-2.5">
+          <div className="relative overflow-x-auto rounded-xl border border-border bg-card shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+            <table className="w-full min-w-[48rem] text-sm" data-testid="tax-codes">
+              <caption className="sr-only">{t("arap.tax.title")}</caption>
+              <thead className="border-b border-border bg-muted/45"><tr>
+                <SortableTh sortKey="code" pager={pager}>{t("arap.tax.col.code")}</SortableTh>
+                <SortableTh sortKey="name" pager={pager}>{t("arap.tax.col.name")}</SortableTh>
+                <SortableTh sortKey="kind" pager={pager}>{t("arap.tax.col.kind")}</SortableTh>
+                <SortableTh sortKey="method" pager={pager}>{t("arap.tax.col.method")}</SortableTh>
+                <SortableTh sortKey="rate" pager={pager} align="right">{t("arap.tax.col.rate")}</SortableTh>
+                <SortableTh sortKey="account_code" pager={pager}>{t("arap.tax.col.account")}</SortableTh>
+                <SortableTh sortKey="verification" pager={pager}>{t("arap.tax.col.verification")}</SortableTh>
+                <SortableTh sortKey="active" pager={pager}>{t("arap.tax.col.active")}</SortableTh>
+              </tr></thead>
+              <tbody className="divide-y divide-border">
+                {pager.pagedItems.map((c) => (
+                  <tr key={c.id} className="cursor-pointer transition-colors hover:bg-accent/35" onClick={() => router.push(`/tax/codes/${c.id}`)} data-testid={`tax-row-${c.code}`}>
+                    <td className="px-3.5 py-2.5"><AppLink href={`/tax/codes/${c.id}`} className="font-medium text-primary hover:underline" onClick={(e) => e.stopPropagation()}>{c.code}</AppLink></td>
+                    <td className="px-3.5 py-2.5 khmer-safe">{nameOf(c)}</td>
+                    <td className="px-3.5 py-2.5">{t(`arap.tax.kind.${c.kind}`)}</td>
+                    <td className="px-3.5 py-2.5">{t(`arap.tax.method.${c.method}`)}</td>
+                    <td className="px-3.5 py-2.5 text-right tabular-nums">{D(c.current_rate).toFixed()} %</td>
+                    <td className="px-3.5 py-2.5 tabular-nums">{c.account_code ?? "—"}</td>
+                    <td className="px-3.5 py-2.5"><StatusBadge status={c.verification} /></td>
+                    <td className="px-3.5 py-2.5"><StatusBadge status={c.is_active ? "ACTIVE" : "INACTIVE"} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <PaginationBar page={pager.page} totalPages={pager.totalPages} totalItems={pager.totalItems} pageSize={pager.pageSize} onPageChange={pager.setPage} onPageSizeChange={pager.setPageSize} />
         </div>
       )}
     </div>
@@ -153,7 +172,7 @@ function TaxCodeForm({ code, onSaved }: { code: TaxCode | null; onSaved?: (c: Ta
           </>
         )}
         {code && (
-          <label className="flex items-center gap-2 self-end text-sm"><input type="checkbox" className="size-4" checked={value.is_active} disabled={!canEdit} onChange={(e) => set({ is_active: e.target.checked })} />{t("arap.tax.form.active")}</label>
+          <label className="flex cursor-pointer items-center gap-2 self-end text-sm khmer-safe"><Checkbox checked={value.is_active} disabled={!canEdit} onCheckedChange={(v) => set({ is_active: v === true })} />{t("arap.tax.form.active")}</label>
         )}
       </div>
       <p className="text-xs text-muted-foreground">{t("arap.tax.form.reverifyHint")}</p>

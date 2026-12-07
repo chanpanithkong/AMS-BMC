@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useHistoryLabel } from "@/components/cb/use-cash-bank";
+import { PaginationBar, SortableTh, useTablePager } from "@/components/data/data-table";
 import { EmptyState, ErrorState, FormSkeleton, PageHeader, TableSkeleton } from "@/components/feedback/states";
 import { FormField, NativeSelect, useErrorToast } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,17 @@ export function RolesPage() {
   const allPerms = useMemo(() => permissionsQuery.data?.data ?? [], [permissionsQuery.data?.data]);
   const sensitivePerms = useMemo(() => permissionsQuery.data?.sensitive ?? [], [permissionsQuery.data?.sensitive]);
   const modules = useMemo(() => groupPermissionsByModule(allPerms), [allPerms]);
+  const rolesPager = useTablePager(roles.data ?? [], {
+    defaultPageSize: 10,
+    extractors: {
+      name: (r) => (locale === "km" ? r.name_km || r.name : r.name),
+      type: (r) => (r.is_default ? t("admin.roles.default") : t("admin.roles.custom", { base: r.base_role })),
+      coverage: (r) => (allPerms.length ? r.permissions.length / allPerms.length : 0),
+      permissions: (r) => r.permissions.length,
+      user_count: (r) => r.user_count,
+      status: (r) => (r.is_active ? "ACTIVE" : "INACTIVE"),
+    },
+  });
 
   const filteredModules = useMemo(() => {
     const q = permSearch.trim().toLowerCase();
@@ -214,25 +226,25 @@ export function RolesPage() {
           {/* VIEW 1: ROLE DIRECTORY + COPY-TO-NEW-ROLE FORM */}
           {viewMode === "directory" && (
             <div className="space-y-4">
-              <div className="overflow-x-auto rounded-xl border bg-card">
+              <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
                 <table className="w-full text-sm" data-testid="roles-table">
                   <caption className="sr-only">{t("admin.roles.title")}</caption>
-                  <thead className="bg-muted/50 text-left">
+                  <thead className="border-b border-border bg-muted/45 text-left">
                     <tr>
-                      <th scope="col" className="px-3 py-2.5 font-medium">{t("admin.roles.col.code")}</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">{t("admin.roles.col.name")}</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">{t("admin.roles.col.type")}</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">{t("admin.roles.col.coverage")}</th>
-                      <th scope="col" className="px-3 py-2.5 text-right font-medium">{t("admin.roles.col.permissions")}</th>
-                      <th scope="col" className="px-3 py-2.5 text-right font-medium">{t("admin.roles.col.users")}</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">{t("admin.users.col.status")}</th>
+                      <SortableTh sortKey="code" pager={rolesPager}>{t("admin.roles.col.code")}</SortableTh>
+                      <SortableTh sortKey="name" pager={rolesPager}>{t("admin.roles.col.name")}</SortableTh>
+                      <SortableTh sortKey="type" pager={rolesPager}>{t("admin.roles.col.type")}</SortableTh>
+                      <SortableTh sortKey="coverage" pager={rolesPager}>{t("admin.roles.col.coverage")}</SortableTh>
+                      <SortableTh sortKey="permissions" pager={rolesPager} align="right">{t("admin.roles.col.permissions")}</SortableTh>
+                      <SortableTh sortKey="user_count" pager={rolesPager} align="right">{t("admin.roles.col.users")}</SortableTh>
+                      <SortableTh sortKey="status" pager={rolesPager}>{t("admin.users.col.status")}</SortableTh>
                     </tr>
                   </thead>
-                  <tbody>
-                    {roles.data.map((r) => {
+                  <tbody className="divide-y divide-border">
+                    {rolesPager.pagedItems.map((r) => {
                       const pct = allPerms.length ? Math.round((r.permissions.length / allPerms.length) * 100) : 0;
                       return (
-                        <tr key={r.code} className="border-t hover:bg-muted/30">
+                        <tr key={r.code} className="transition-colors hover:bg-accent/35">
                           <td className="px-3 py-2.5">
                             <AppLink href={`/admin/roles/${r.code}`} className="font-mono text-xs font-semibold text-primary hover:underline">
                               {r.code}
@@ -268,6 +280,14 @@ export function RolesPage() {
                   </tbody>
                 </table>
               </div>
+              <PaginationBar
+                page={rolesPager.page}
+                totalPages={rolesPager.totalPages}
+                totalItems={rolesPager.totalItems}
+                pageSize={rolesPager.pageSize}
+                onPageChange={rolesPager.setPage}
+                onPageSizeChange={rolesPager.setPageSize}
+              />
 
               <Can permission="roles.manage">
                 <form

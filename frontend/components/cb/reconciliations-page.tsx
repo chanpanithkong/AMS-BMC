@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileUp, Plus, Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { PaginationBar, SortableTh, useTablePager } from "@/components/data/data-table";
 import { useUrlFilters } from "@/components/data/filters";
 import { EmptyState, ErrorState, PageHeader, TableSkeleton } from "@/components/feedback/states";
 import { describedBy, FormField, NativeSelect } from "@/components/forms/field";
@@ -36,10 +37,16 @@ export function ReconciliationsPage() {
     queryKey: ["reconciliations", companyId, filters.account],
     queryFn: ({ signal }) => cashBankApi.reconciliations(filters.account || undefined, signal),
   });
-  const head = "px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground";
+  const pager = useTablePager(query.data?.data ?? [], {
+    defaultPageSize: 10,
+    extractors: {
+      closing: (r) => Number(r.statement_closing),
+      difference: (r) => Number(r.difference),
+    },
+  });
 
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 space-y-3">
       <PageHeader
         icon={Scale}
         title={t("cb.rec.title")}
@@ -57,13 +64,13 @@ export function ReconciliationsPage() {
           </>
         }
       />
-      <div className="mb-3" data-print="hide">
+      <div data-print="hide">
         <NativeSelect className="w-auto" aria-label={t("cb.rec.col.account")} value={filters.account} onChange={(e) => setFilters({ account: e.target.value })}>
           <option value="">{t("cb.tx.allAccounts")}</option>
           {banks.map((a) => <option key={a.id} value={a.id}>{label(a)}</option>)}
         </NativeSelect>
       </div>
-      <div className="relative overflow-x-auto rounded-lg border bg-card">
+      <div className="relative overflow-x-auto rounded-xl border border-border bg-card shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
         {query.isPending ? (
           <TableSkeleton columns={6} />
         ) : query.isError ? (
@@ -73,28 +80,34 @@ export function ReconciliationsPage() {
         ) : (
           <table className="w-full min-w-[40rem] border-collapse text-sm">
             <caption className="sr-only">{t("cb.rec.title")}</caption>
-            <thead className="bg-muted/50">
+            <thead className="border-b border-border bg-muted/45">
               <tr>
-                {(["account", "date", "closing", "difference", "status", "completedBy"] as const).map((c) => (
-                  <th key={c} scope="col" className={`${head} ${c === "closing" || c === "difference" ? "text-right" : ""}`}>{t(`cb.rec.col.${c}`)}</th>
-                ))}
+                <SortableTh sortKey="bank_account_name" pager={pager}>{t("cb.rec.col.account")}</SortableTh>
+                <SortableTh sortKey="statement_date" pager={pager}>{t("cb.rec.col.date")}</SortableTh>
+                <SortableTh sortKey="closing" pager={pager} align="right">{t("cb.rec.col.closing")}</SortableTh>
+                <SortableTh sortKey="difference" pager={pager} align="right">{t("cb.rec.col.difference")}</SortableTh>
+                <SortableTh sortKey="status" pager={pager}>{t("cb.rec.col.status")}</SortableTh>
+                <SortableTh sortKey="completed_by" pager={pager}>{t("cb.rec.col.completedBy")}</SortableTh>
               </tr>
             </thead>
-            <tbody>
-              {query.data.data.map((r) => (
-                <tr key={r.id} className="cursor-pointer border-t hover:bg-muted/50" onClick={() => router.push(`/cash-bank/reconciliations/${r.id}`)} data-testid={`rec-row-${r.id}`}>
-                  <td className="px-3 py-2"><AppLink href={`/cash-bank/reconciliations/${r.id}`} className="font-medium text-primary hover:underline" onClick={(e) => e.stopPropagation()}>{r.bank_account_name}</AppLink></td>
-                  <td className="px-3 py-2 tabular-nums">{format.date(r.statement_date)}</td>
-                  <td className="px-3 py-2"><AmountText value={r.statement_closing} currency={r.currency} withCode /></td>
-                  <td className="px-3 py-2"><AmountText value={r.difference} currency={r.currency} /></td>
-                  <td className="px-3 py-2"><StatusBadge status={r.status} /></td>
-                  <td className="px-3 py-2">{r.completed_by ? `${r.completed_by} · ${format.dateTime(r.completed_at)}` : "—"}</td>
+            <tbody className="divide-y divide-border">
+              {pager.pagedItems.map((r) => (
+                <tr key={r.id} className="cursor-pointer transition-colors hover:bg-accent/35" onClick={() => router.push(`/cash-bank/reconciliations/${r.id}`)} data-testid={`rec-row-${r.id}`}>
+                  <td className="px-3.5 py-2.5"><AppLink href={`/cash-bank/reconciliations/${r.id}`} className="font-medium text-primary hover:underline" onClick={(e) => e.stopPropagation()}>{r.bank_account_name}</AppLink></td>
+                  <td className="px-3.5 py-2.5 tabular-nums">{format.date(r.statement_date)}</td>
+                  <td className="px-3.5 py-2.5"><AmountText value={r.statement_closing} currency={r.currency} withCode /></td>
+                  <td className="px-3.5 py-2.5"><AmountText value={r.difference} currency={r.currency} /></td>
+                  <td className="px-3.5 py-2.5"><StatusBadge status={r.status} /></td>
+                  <td className="px-3.5 py-2.5">{r.completed_by ? `${r.completed_by} · ${format.dateTime(r.completed_at)}` : "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </div>
+      {query.isSuccess && query.data.data.length > 0 && (
+        <PaginationBar page={pager.page} totalPages={pager.totalPages} totalItems={pager.totalItems} pageSize={pager.pageSize} onPageChange={pager.setPage} onPageSizeChange={pager.setPageSize} />
+      )}
       {starting && <StartDialog defaultAccount={filters.account || banks[0]?.id || ""} onClose={() => setStarting(false)} />}
     </div>
   );

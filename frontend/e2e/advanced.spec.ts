@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11yIssues, navTo, signInAs, switchUser } from "./helpers";
+import { expectNoSeriousA11yIssues, navTo, pickSelect, signInAs, switchUser } from "./helpers";
 
 // Phase 6 end-to-end tests: fixed assets and depreciation runs (SCR-14), budgets (SCR-23), FX
 // revaluation, the inventory page (feature flag) and the import wizard (SCR-25).
@@ -40,7 +40,7 @@ test.describe("fixed assets (SCR-14)", () => {
     await visible(page, "asset-dispose").click();
     const form = visible(page, "dispose-form");
     await form.locator("#dp-proceeds").fill("1000");
-    await form.locator("#dp-account").selectOption({ label: "ABA-USD · ABA current account – USD" });
+    await pickSelect(page, form.locator("#dp-account"), { label: "ABA-USD · ABA current account – USD" });
     await form.locator("#dp-reason").fill("Replaced by new furniture");
     await expect(visible(page, "disposal-preview")).toContainText(/a (gain|loss) of/);
     await visible(page, "dispose-submit").click();
@@ -59,7 +59,7 @@ test.describe("fixed assets (SCR-14)", () => {
     await signInAs(page, "acct");
     await navTo(page, "Fixed Assets", "Fixed Asset Register");
     await visible(page, "new-asset").click();
-    await page.locator("#fa-category_id").selectOption("fac-furniture");
+    await pickSelect(page, page.locator("#fa-category_id"), "fac-furniture");
     await page.locator("#fa-cost").fill("12000");
     await page.locator("#fa-cost").press("Tab");
     await expect(visible(page, "schedule-preview")).toContainText("200.00 USD a month for 60 months");
@@ -91,7 +91,9 @@ test.describe("budgets (SCR-23)", () => {
     await visible(page, "bud-approve").click();
     await visible(page, "confirm-action").click();
     await expect(visible(page, "budget-view")).toHaveAttribute("data-status", "APPROVED");
-    await expect(visible(page, "bud-version").locator("option").filter({ hasText: "v1" })).toHaveText(/Superseded/);
+    await visible(page, "bud-version").click();
+    await expect(page.getByRole("listbox").last().getByRole("option", { name: /v1/ })).toHaveText(/Superseded/);
+    await page.keyboard.press("Escape");
   });
 });
 
@@ -99,7 +101,7 @@ test.describe("FX revaluation and inventory", () => {
   test("AT-FX-03: March is revalued once, with its reversal", async ({ page }) => {
     await signInAs(page, "finmgr");
     await navTo(page, "Accounting", "FX Revaluation");
-    await page.locator("#fxr-period").selectOption({ label: "March 2027 · Soft-closed" });
+    await pickSelect(page, page.locator("#fxr-period"), { label: "March 2027 · Soft-closed" });
     await visible(page, "fxr-preview").click();
     await expect(visible(page, "fxr-result")).toHaveAttribute("data-status", "DRAFT");
     await visible(page, "fxr-post").click();

@@ -11,6 +11,7 @@ import { AmountText } from "@/components/finance/amount";
 import { DateInput } from "@/components/finance/date-range-picker";
 import { ReportHeader } from "@/components/finance/totals-panel";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useExport } from "@/components/gl/trial-balance-page";
 import { statementsApi } from "@/lib/api/endpoints/statements";
 import { isApiError } from "@/lib/api/errors";
@@ -165,8 +166,8 @@ function Viewer({ slug }: { slug: string }) {
             </FormField>
           )}
           {has("unposted") && (
-            <label className="flex h-8 items-center gap-2 text-sm">
-              <input type="checkbox" className="size-4" checked={draft.unposted === "1"} onChange={(e) => set({ unposted: e.target.checked ? "1" : "" })} data-testid="include-unposted" />
+            <label className="flex h-8.5 cursor-pointer items-center gap-2 text-sm khmer-safe">
+              <Checkbox checked={draft.unposted === "1"} onCheckedChange={(v) => set({ unposted: v === true ? "1" : "" })} data-testid="include-unposted" />
               {t("reports.params.unposted")}
             </label>
           )}

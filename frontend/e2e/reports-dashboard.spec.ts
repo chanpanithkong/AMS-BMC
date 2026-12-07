@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yIssues, navTo, signInAs } from "./helpers";
+import { expectNoSeriousA11yIssues, navTo, pickSelect, signInAs } from "./helpers";
 
 // Phase 5 end-to-end tests: SCR-15 report viewer and SCR-02 dashboard (docs/BUILD_PROMPT.md §11 item 5).
 // Next keeps earlier pages mounted (hidden), so test ids are matched on visible elements only.
@@ -30,8 +30,8 @@ test.describe("report viewer (SCR-15)", () => {
     await signInAs(page, "finmgr");
     await page.goto("/en/reports/income-statement?from=2027-01-01&to=2027-03-31");
     await expect(visible(page, "report-table")).toContainText("Net profit (loss)");
-    await page.locator("#rp-compare").selectOption("prior_period");
-    await visible(page, "include-unposted").check();
+    await pickSelect(page, page.locator("#rp-compare"), "prior_period");
+    await visible(page, "include-unposted").click();
     await visible(page, "run-report").click();
     await expect(page.getByRole("columnheader", { name: "Prior period (USD)" })).toBeVisible();
     await expect(page.getByText("Includes unposted transactions")).toBeVisible();
@@ -60,7 +60,7 @@ test.describe("report viewer (SCR-15)", () => {
 test.describe("dashboard (SCR-02)", () => {
   test("AT-DASH-01: the year-to-date profit KPI equals the income statement, and opens it", async ({ page }) => {
     await signInAs(page, "finmgr");
-    await visible(page, "dash-period").selectOption("year");
+    await pickSelect(page, visible(page, "dash-period"), "year");
     const kpi = visible(page, "kpi-net_profit");
     await expect(kpi).toBeVisible();
     const value = await kpi.locator("[data-value]").getAttribute("data-value");

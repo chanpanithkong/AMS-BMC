@@ -65,7 +65,7 @@ export function AllocationGrid({
           </Button>
         </div>
       )}
-      <div className="relative overflow-x-auto rounded-lg border">
+      <div tabIndex={0} role="region" aria-label={t("caption")} className="relative overflow-x-auto rounded-xl border border-border bg-card shadow-[0_1px_2px_0_rgb(0_0_0/0.04)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
         <table className="w-full min-w-[40rem] border-collapse text-sm">
           <caption className="sr-only">{t("caption")}</caption>
           <thead className="bg-muted/50">

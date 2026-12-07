@@ -5,6 +5,7 @@ import { Ban, Calculator, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useHistoryLabel } from "@/components/cb/use-cash-bank";
+import { PaginationBar, SortableTh, useTablePager } from "@/components/data/data-table";
 import { EmptyState, ErrorState, FormSkeleton, PageHeader, TableSkeleton } from "@/components/feedback/states";
 import { FormField, NativeSelect, useErrorToast } from "@/components/forms/field";
 import { AmountText } from "@/components/finance/amount";
@@ -39,6 +40,13 @@ export function DepreciationRunsPage() {
   const [period, setPeriod] = useState("");
   const [error, setError] = useState<string | null>(null);
   const runs = useQuery({ queryKey: ["dep-runs", companyId], queryFn: ({ signal }) => assetsApi.runs(signal) });
+  const pager = useTablePager(runs.data?.data ?? [], {
+    defaultPageSize: 10,
+    extractors: {
+      assets: (r) => r.lines.length,
+      total: (r) => Number(r.total),
+    },
+  });
   const create = useMutation({
     mutationFn: () => assetsApi.createRun(period || periods.at(-1)!.id),
     onSuccess: (run) => { void queryClient.invalidateQueries({ queryKey: ["dep-runs"] }); router.push(`/fixed-assets/depreciation-runs/${run.id}`); },
@@ -48,12 +56,11 @@ export function DepreciationRunsPage() {
       setError(isApiError(e) && e.code === "VALIDATION_ERROR" && e.details[0]?.message ? e.details[0].message : describe(e).message);
     },
   });
-  const head = "px-2 py-2 text-left text-xs font-medium text-muted-foreground whitespace-nowrap";
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 space-y-3">
       <PageHeader icon={Calculator} title={t("fa.runs.title")} description={t("fa.runs.description")} actions={<Button size="sm" variant="outline" asChild><AppLink href="/fixed-assets">{t("fa.title")}</AppLink></Button>} />
       {canCreate && (
-        <form className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border bg-card p-3" onSubmit={(e) => { e.preventDefault(); setError(null); create.mutate(); }}>
+        <form className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-3 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]" onSubmit={(e) => { e.preventDefault(); setError(null); create.mutate(); }}>
           <FormField id="run-period" label={t("fa.runs.period")}>
             <NativeSelect id="run-period" value={period || periods.at(-1)?.id || ""} onChange={(e) => setPeriod(e.target.value)} className="w-auto">
               {periods.map((p) => <option key={p.id} value={p.id}>{locale === "km" ? p.name_km : p.name} · {t(`status.${p.status}`)}</option>)}
@@ -64,26 +71,33 @@ export function DepreciationRunsPage() {
         </form>
       )}
       {runs.isPending ? <TableSkeleton rows={4} /> : runs.isError ? <ErrorState error={runs.error} onRetry={() => runs.refetch()} /> : runs.data.data.length === 0 ? <EmptyState title={t("fa.runs.empty")} /> : (
-        <div className="relative overflow-x-auto rounded-lg border">
-          <table className="w-full min-w-[36rem] text-sm">
-            <caption className="sr-only">{t("fa.runs.title")}</caption>
-            <thead className="bg-muted/50"><tr>
-              <th scope="col" className={head}>{t("fa.runs.period")}</th><th scope="col" className={head}>{t("fa.runs.number")}</th><th scope="col" className={head}>{t("fa.runs.assets")}</th>
-              <th scope="col" className={`${head} text-right`}>{t("fa.runs.total")} (USD)</th><th scope="col" className={head}>{t("fa.col.status")}</th><th scope="col" className={head}>{t("fa.runs.journal")}</th>
-            </tr></thead>
-            <tbody>
-              {runs.data.data.map((r) => (
-                <tr key={r.id} className="border-t" data-testid={`run-row-${r.period_code}`}>
-                  <td className="px-2 py-1.5"><AppLink href={`/fixed-assets/depreciation-runs/${r.id}`} className="font-medium text-primary hover:underline">{r.period_code}</AppLink></td>
-                  <td className="px-2 py-1.5">{r.number ?? "—"}</td>
-                  <td className="px-2 py-1.5 tabular-nums">{r.lines.length}</td>
-                  <td className="px-2 py-1.5"><AmountText value={r.total} currency="USD" /></td>
-                  <td className="px-2 py-1.5"><StatusBadge status={r.status} /></td>
-                  <td className="px-2 py-1.5">{r.journal_id ? <AppLink href={`/accounting/journals/${r.journal_id}`} className="hover:underline">{r.journal_no}</AppLink> : "—"} <span className="text-xs text-muted-foreground">{format.date(r.period_end)}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="space-y-2.5">
+          <div className="relative overflow-x-auto rounded-xl border border-border bg-card shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+            <table className="w-full min-w-[36rem] text-sm">
+              <caption className="sr-only">{t("fa.runs.title")}</caption>
+              <thead className="border-b border-border bg-muted/45"><tr>
+                <SortableTh sortKey="period_code" pager={pager}>{t("fa.runs.period")}</SortableTh>
+                <SortableTh sortKey="number" pager={pager}>{t("fa.runs.number")}</SortableTh>
+                <SortableTh sortKey="assets" pager={pager}>{t("fa.runs.assets")}</SortableTh>
+                <SortableTh sortKey="total" pager={pager} align="right">{t("fa.runs.total")} (USD)</SortableTh>
+                <SortableTh sortKey="status" pager={pager}>{t("fa.col.status")}</SortableTh>
+                <SortableTh sortKey="journal_no" pager={pager}>{t("fa.runs.journal")}</SortableTh>
+              </tr></thead>
+              <tbody className="divide-y divide-border">
+                {pager.pagedItems.map((r) => (
+                  <tr key={r.id} className="transition-colors hover:bg-accent/35" data-testid={`run-row-${r.period_code}`}>
+                    <td className="px-3.5 py-2.5"><AppLink href={`/fixed-assets/depreciation-runs/${r.id}`} className="font-medium text-primary hover:underline">{r.period_code}</AppLink></td>
+                    <td className="px-3.5 py-2.5">{r.number ?? "—"}</td>
+                    <td className="px-3.5 py-2.5 tabular-nums">{r.lines.length}</td>
+                    <td className="px-3.5 py-2.5"><AmountText value={r.total} currency="USD" /></td>
+                    <td className="px-3.5 py-2.5"><StatusBadge status={r.status} /></td>
+                    <td className="px-3.5 py-2.5">{r.journal_id ? <AppLink href={`/accounting/journals/${r.journal_id}`} className="hover:underline">{r.journal_no}</AppLink> : "—"} <span className="text-xs text-muted-foreground">{format.date(r.period_end)}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <PaginationBar page={pager.page} totalPages={pager.totalPages} totalItems={pager.totalItems} pageSize={pager.pageSize} onPageChange={pager.setPage} onPageSizeChange={pager.setPageSize} />
         </div>
       )}
     </div>

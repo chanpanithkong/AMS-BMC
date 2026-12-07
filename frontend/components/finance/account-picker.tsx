@@ -94,9 +94,9 @@ export function AccountPicker({ value, onChange, accounts, filter, disabled, inv
             }
           }}
           className={cn(
-            "flex h-8 w-full min-w-0 items-center justify-between gap-1 rounded-lg border border-input bg-transparent px-2 text-left text-sm outline-none",
-            "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
-            "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
+            "flex h-8.5 w-full min-w-0 cursor-pointer items-center justify-between gap-1.5 rounded-lg border border-input bg-card px-2.5 text-left text-sm text-foreground shadow-[0_1px_2px_0_rgb(0_0_0/0.04)] outline-none transition-colors khmer-safe",
+            "hover:border-primary/40 hover:bg-accent/35 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50",
+            "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20",
             className,
           )}
         >
@@ -110,7 +110,7 @@ export function AccountPicker({ value, onChange, accounts, filter, disabled, inv
           <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(26rem,calc(100vw-2rem))] p-0">
+      <PopoverContent align="start" className="w-[min(26rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-border bg-popover p-0 shadow-xl">
         {/* Filtering is done by filterAccounts so that code prefixes rank first. */}
         <Command shouldFilter={false}>
           <CommandInput value={search} onValueChange={setSearch} placeholder={t("search")} />

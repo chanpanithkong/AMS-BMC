@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yIssues, navTo, signInAs, switchUser } from "./helpers";
+import { expectNoSeriousA11yIssues, navTo, pickSelect, signInAs, switchUser } from "./helpers";
 
 // Phase 3 end-to-end tests: scenario 7 of docs/BUILD_PROMPT.md §10, plus transfers, statement import,
 // expenses and the cashier's own-account scope.
@@ -75,8 +75,8 @@ test.describe("cash and bank transactions (SCR-27)", () => {
     await navTo(page, "Cash and Bank", "Cash and Bank Transactions");
     await page.getByTestId("new-cash-transaction").click();
     await page.getByTestId("new-TRANSFER").click();
-    await page.locator("#ctx-account").selectOption({ label: "ABA-USD · ABA current account – USD" });
-    await page.locator("#ctx-to").selectOption({ label: "PETTY · Petty cash" });
+    await pickSelect(page, page.locator("#ctx-account"), { label: "ABA-USD · ABA current account – USD" });
+    await pickSelect(page, page.locator("#ctx-to"), { label: "PETTY · Petty cash" });
     await page.locator("#ctx-amount").fill("250");
     await page.locator("#ctx-reference").fill("TOPUP-E2E");
     await page.locator("#ctx-description").fill("Petty cash top-up");
@@ -107,13 +107,13 @@ test.describe("expenses (SCR-21)", () => {
     await signInAs(page, "acct");
     await navTo(page, "Expenses");
     await page.getByTestId("new-expense").click();
-    await page.locator("#exp-category").selectOption({ label: "Utilities" });
+    await pickSelect(page, page.locator("#exp-category"), { label: "Utilities" });
     await page.locator("#exp-description").fill("Warehouse water April");
     await page.locator("#exp-payee").fill("PPWSA");
     await page.locator("#exp-amount").fill("120");
-    await page.locator("#exp-mode").selectOption("UNPAID");
-    await page.getByLabel("Department, line 1").selectOption({ label: "Operations" });
-    await page.getByLabel("Branch, line 1").selectOption({ label: "Phnom Penh HQ" });
+    await pickSelect(page, page.locator("#exp-mode"), "UNPAID");
+    await pickSelect(page, page.getByLabel("Department, line 1"), { label: "Operations" });
+    await pickSelect(page, page.getByLabel("Branch, line 1"), { label: "Phnom Penh HQ" });
     await expect(page.getByTestId("allocation-total")).toHaveAttribute("data-ok", "true");
     await expect(page.getByTestId("spending-panel")).toContainText("6200");
     await page.getByTestId("expense-submit").click();
@@ -135,7 +135,7 @@ test.describe("expenses (SCR-21)", () => {
     await expect(page.getByTestId("expense-posted")).toContainText(/EXP-2027-\d{6}/);
 
     await page.getByTestId("expense-settle").click();
-    await page.locator("#settle-from").selectOption({ label: "ABA-USD · ABA current account – USD" });
+    await pickSelect(page, page.locator("#settle-from"), { label: "ABA-USD · ABA current account – USD" });
     await expect(page.getByTestId("amount-in-words")).toHaveText("One hundred twenty US dollars only");
     await page.getByTestId("confirm-action").click();
     await expect(page.getByTestId("expense-settled")).toContainText(/Paid by PV-2027-\d{6}/);
@@ -145,13 +145,13 @@ test.describe("expenses (SCR-21)", () => {
     await signInAs(page, "acct");
     await navTo(page, "Expenses");
     await page.getByTestId("new-expense").click();
-    await page.locator("#exp-category").selectOption({ label: "Travel" });
+    await pickSelect(page, page.locator("#exp-category"), { label: "Travel" });
     await expect(page.getByTestId("attachment-note")).toContainText("Travel needs an attached receipt or invoice");
     await page.locator("#exp-amount").fill("100");
     await page.getByRole("button", { name: "Add line" }).click();
     await page.getByRole("button", { name: "Add line" }).click();
     for (const [i, dept, pct] of [[1, "Admin", "33.33"], [2, "Sales", "33.33"], [3, "Operations", "33.34"]] as const) {
-      await page.getByLabel(`Department, line ${i}`).selectOption({ label: dept });
+      await pickSelect(page, page.getByLabel(`Department, line ${i}`), { label: dept });
       await page.getByLabel(`Percentage, line ${i}`).fill(pct);
     }
     const lines = page.getByTestId("allocation-line");

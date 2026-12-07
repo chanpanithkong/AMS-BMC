@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11yIssues, navTo, pickAccount, signInAs, switchUser } from "./helpers";
+import { expectNoSeriousA11yIssues, navTo, pickAccount, pickSelect, signInAs, switchUser } from "./helpers";
 
 // Phase 2 end-to-end tests: scenarios 1–3 of docs/BUILD_PROMPT.md §10 and the GL screens.
 // The mock database lives in the page, so each scenario stays in one page and moves by the sidebar.
@@ -127,6 +127,31 @@ test.describe("journals (SCR-04/05/06)", () => {
     await page.getByTestId("print-voucher-a5").click();
     await expect(page.getByTestId("journal-voucher")).toHaveAttribute("data-paper", "a5");
   });
+
+  test("DataTable supports universal sorting, GMS pagination, and interactive calendar datepicker", async ({ page }) => {
+    await signInAs(page, "finmgr");
+    await navTo(page, "Accounting", "Journal Entries");
+    const table = page.getByRole("table", { name: "Journal Entries" });
+    await expect(page.getByText(/Page 1 of/)).toBeVisible();
+    await expect(table.locator("tbody tr")).toHaveCount(10);
+
+    // Universal column sorting toggles aria-sort on the header.
+    await table.getByRole("button", { name: "Sort by Preparer" }).click();
+    await expect(table.locator("th[aria-sort='ascending']")).toBeVisible();
+
+    // GMS pagination bar advances pages and changes rows per page.
+    await page.getByRole("button", { name: "Next page" }).click();
+    await expect(page.getByText(/Page 2 of/)).toBeVisible();
+    await pickSelect(page, page.getByRole("button", { name: "Rows per page" }), "25");
+    await expect(page.getByText(/Page 1 of/)).toBeVisible();
+    await expect(table.locator("tbody tr")).toHaveCount(25);
+
+    // Interactive Calendar DatePicker opens from the date field and updates the date.
+    await page.getByRole("button", { name: "Choose date" }).first().click();
+    await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
+    await page.getByRole("button", { name: "Today" }).click();
+    await expect(page.locator("#jnl-range-from")).toHaveValue(/\d{2}\/\d{2}\/\d{4}/);
+  });
 });
 
 test.describe("chart of accounts (SCR-03)", () => {
@@ -142,7 +167,7 @@ test.describe("chart of accounts (SCR-03)", () => {
     await drawer.locator("#acc-code").fill("6100");
     await drawer.locator("#acc-name").fill("Insurance expense");
     await drawer.locator("#acc-category").fill("Operating expenses");
-    await drawer.locator("#acc-parent_id").selectOption("acc-6000");
+    await pickSelect(page, drawer.locator("#acc-parent_id"), "acc-6000");
     await drawer.getByRole("button", { name: "Save account" }).click();
     await expect(drawer.getByText("Account code already exists")).toBeVisible();
 

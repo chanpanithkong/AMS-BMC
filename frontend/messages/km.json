@@ -452,7 +452,14 @@
       "presets": "ជម្រើសរហ័ស",
       "thisPeriod": "គ្រានេះ",
       "lastPeriod": "គ្រាមុន",
-      "yearToDate": "ពីដើមឆ្នាំដល់បច្ចុប្បន្ន"
+      "yearToDate": "ពីដើមឆ្នាំដល់បច្ចុប្បន្ន",
+      "openCalendar": "ជ្រើសរើសកាលបរិច្ឆេទ",
+      "today": "ថ្ងៃនេះ",
+      "clear": "សម្អាត",
+      "previousMonth": "ខែមុន",
+      "nextMonth": "ខែបន្ទាប់",
+      "selectMonth": "ខែ",
+      "selectYear": "ឆ្នាំ"
     },
     "totals": {
       "subtotal": "សរុបរង",
@@ -613,7 +620,15 @@
       "shownNoTotal": "បង្ហាញ {shown}",
       "columns": "ជួរឈរ",
       "sortBy": "តម្រៀបតាម {column}",
-      "openRow": "បើកកំណត់ត្រា"
+      "openRow": "បើកកំណត់ត្រា",
+      "showingRange": "{start}–{end} នៃ {total} កំណត់ត្រា",
+      "rows": "ជួរដេក",
+      "rowsPerPage": "ចំនួនជួរដេកក្នុងមួយទំព័រ",
+      "pageOf": "ទំព័រ {page} នៃ {totalPages}",
+      "previousPage": "ទំព័រមុន",
+      "nextPage": "ទំព័របន្ទាប់",
+      "searchOptions": "ស្វែងរកជម្រើស…",
+      "noMatchingOptions": "គ្មានជម្រើសត្រូវគ្នា"
     },
     "filters": {
       "search": "ស្វែងរក",

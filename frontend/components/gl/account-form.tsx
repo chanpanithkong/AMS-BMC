@@ -128,13 +128,14 @@ export function AccountForm({ account, accounts, onSaved, onDirtyChange }: Accou
         <FormField {...field("type")} label={t("gl.accounts.form.type")} required>
           <NativeSelect
             id="acc-type"
-            {...register("type", {
-              onChange: (e) => {
-                // The normal balance follows the type unless the user changes it (contra accounts).
-                setValue("normal_balance", DEBIT_TYPES.includes(e.target.value) ? "DEBIT" : "CREDIT", { shouldDirty: true });
-                setValue("parent_id", null, { shouldDirty: true });
-              },
-            })}
+            value={type}
+            onChange={(e) => {
+              const nextType = e.target.value as Values["type"];
+              setValue("type", nextType, { shouldDirty: true, shouldValidate: true });
+              // The normal balance follows the type unless the user changes it (contra accounts).
+              setValue("normal_balance", DEBIT_TYPES.includes(nextType) ? "DEBIT" : "CREDIT", { shouldDirty: true });
+              setValue("parent_id", null, { shouldDirty: true });
+            }}
           >
             {TYPES.map((x) => <option key={x} value={x}>{t(`finance.account.types.${x}`)}</option>)}
           </NativeSelect>
@@ -149,25 +150,43 @@ export function AccountForm({ account, accounts, onSaved, onDirtyChange }: Accou
           <Input id="acc-category" aria-invalid={!!errors.category} aria-describedby={describedBy("acc-category", msg(errors.category?.message))} {...register("category")} />
         </FormField>
         <FormField {...field("parent_id")} label={t("gl.accounts.form.parent")}>
-          <NativeSelect id="acc-parent_id" aria-invalid={!!errors.parent_id} aria-describedby={describedBy("acc-parent_id", msg(errors.parent_id?.message))} {...register("parent_id", { setValueAs: (v) => v || null })}>
+          <NativeSelect
+            id="acc-parent_id"
+            value={watch("parent_id") ?? ""}
+            onChange={(e) => setValue("parent_id", e.target.value || null, { shouldDirty: true, shouldValidate: true })}
+            aria-invalid={!!errors.parent_id}
+            aria-describedby={describedBy("acc-parent_id", msg(errors.parent_id?.message))}
+          >
             <option value="">{t("gl.accounts.form.noParent")}</option>
             {parents.map((a) => <option key={a.id} value={a.id}>{a.code} {locale === "km" ? a.name_km : a.name}</option>)}
           </NativeSelect>
         </FormField>
         <FormField {...field("normal_balance")} label={t("gl.accounts.form.normal")} required>
-          <NativeSelect id="acc-normal_balance" {...register("normal_balance")}>
+          <NativeSelect
+            id="acc-normal_balance"
+            value={watch("normal_balance")}
+            onChange={(e) => setValue("normal_balance", e.target.value as Values["normal_balance"], { shouldDirty: true, shouldValidate: true })}
+          >
             <option value="DEBIT">{t("finance.account.DEBIT")}</option>
             <option value="CREDIT">{t("finance.account.CREDIT")}</option>
           </NativeSelect>
         </FormField>
         <FormField {...field("currency")} label={t("gl.accounts.form.currency")}>
-          <NativeSelect id="acc-currency" {...register("currency", { setValueAs: (v) => v || null })}>
+          <NativeSelect
+            id="acc-currency"
+            value={watch("currency") ?? ""}
+            onChange={(e) => setValue("currency", e.target.value || null, { shouldDirty: true, shouldValidate: true })}
+          >
             <option value="">{t("gl.accounts.form.anyCurrency")}</option>
             {(currencies ?? []).map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
           </NativeSelect>
         </FormField>
         <FormField {...field("cash_flow_class")} label={t("gl.accounts.form.cashFlow")}>
-          <NativeSelect id="acc-cash_flow_class" {...register("cash_flow_class", { setValueAs: (v) => v || null })}>
+          <NativeSelect
+            id="acc-cash_flow_class"
+            value={watch("cash_flow_class") ?? ""}
+            onChange={(e) => setValue("cash_flow_class", (e.target.value || null) as Values["cash_flow_class"], { shouldDirty: true, shouldValidate: true })}
+          >
             <option value="">{t("gl.accounts.cashFlowClass.none")}</option>
             {CASH_FLOW.map((c) => <option key={c} value={c}>{t(`gl.accounts.cashFlowClass.${c}`)}</option>)}
           </NativeSelect>
@@ -190,7 +209,13 @@ export function AccountForm({ account, accounts, onSaved, onDirtyChange }: Accou
           <CheckRow id="acc-is_control" label={t("gl.accounts.form.control")} hint={t("gl.accounts.form.controlHint")} checked={isControl} onChange={(v) => { setValue("is_control", v, { shouldDirty: true }); if (!v) setValue("control_module", null, { shouldDirty: true }); }} />
           {isControl && (
             <FormField {...field("control_module")} label={t("gl.accounts.form.controlModule")} required className="ml-6 max-w-60">
-              <NativeSelect id="acc-control_module" aria-invalid={!!errors.control_module} aria-describedby={describedBy("acc-control_module", msg(errors.control_module?.message))} {...register("control_module", { setValueAs: (v) => v || null })}>
+              <NativeSelect
+                id="acc-control_module"
+                value={watch("control_module") ?? ""}
+                onChange={(e) => setValue("control_module", (e.target.value || null) as Values["control_module"], { shouldDirty: true, shouldValidate: true })}
+                aria-invalid={!!errors.control_module}
+                aria-describedby={describedBy("acc-control_module", msg(errors.control_module?.message))}
+              >
                 <option value="">—</option>
                 {MODULES.map((m) => <option key={m} value={m}>{t(`gl.accounts.controlModule.${m}`)}</option>)}
               </NativeSelect>

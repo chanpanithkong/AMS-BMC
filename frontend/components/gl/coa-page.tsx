@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, PageHeader, TableSkeleton } from "@/components/
 import { NativeSelect, useErrorToast } from "@/components/forms/field";
 import { AmountText } from "@/components/finance/amount";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UnsavedChangesGuard } from "@/components/workflow/approval";
@@ -215,8 +216,8 @@ export function ChartOfAccountsPage() {
           <option value="true">{t("status.ACTIVE")}</option>
           <option value="false">{t("status.INACTIVE")}</option>
         </NativeSelect>
-        <label className="flex h-8 items-center gap-1.5 text-sm">
-          <input type="checkbox" className="size-4 accent-primary" checked={filters.control === "true"} onChange={(e) => setFilters({ control: e.target.checked ? "true" : null })} />
+        <label className="flex h-8.5 cursor-pointer items-center gap-2 text-sm khmer-safe">
+          <Checkbox checked={filters.control === "true"} onCheckedChange={(v) => setFilters({ control: v === true ? "true" : null })} />
           {t("gl.accounts.filters.control")}
         </label>
       </FilterBar>

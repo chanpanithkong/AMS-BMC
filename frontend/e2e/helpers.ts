@@ -58,6 +58,22 @@ export async function expectNoSeriousA11yIssues(page: Page) {
   expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
 
+/** Choose an option from a GMS custom dropdown menu (`NativeSelect`) by `value` or `{ label }`. */
+export async function pickSelect(
+  page: Page,
+  trigger: ReturnType<Page["locator"]>,
+  option: string | { label: string },
+) {
+  await trigger.click();
+  const listbox = page.getByRole("listbox").last();
+  await expect(listbox).toBeVisible();
+  if (typeof option === "string") {
+    await listbox.locator(`[role="option"][data-value="${option}"]`).click();
+  } else {
+    await listbox.getByRole("option", { name: option.label, exact: true }).click();
+  }
+}
+
 /** Choose an account in a journal-grid line by code. */
 export async function pickAccount(page: Page, line: number, code: string) {
   await page.getByRole("combobox", { name: `Account, line ${line}` }).click();

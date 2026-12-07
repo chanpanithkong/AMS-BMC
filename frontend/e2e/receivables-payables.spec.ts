@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11yIssues, navTo, signInAs, switchUser } from "./helpers";
+import { expectNoSeriousA11yIssues, navTo, pickSelect, signInAs, switchUser } from "./helpers";
 
 // Next keeps earlier pages mounted (hidden), so test ids are matched on visible elements only.
 // Phase 4 end-to-end tests: scenarios 4, 5 and 6 of docs/BUILD_PROMPT.md §10, plus statements, tax
@@ -9,11 +9,11 @@ import { expectNoSeriousA11yIssues, navTo, signInAs, switchUser } from "./helper
 async function draftInvoice(page: Page, quantity: string, price: string) {
   await navTo(page, "Sales and Receivables", "Customer Invoices");
   await page.getByTestId("new-invoice").filter({ visible: true }).click();
-  await page.locator("#inv-party").selectOption("cus-0010");
+  await pickSelect(page, page.locator("#inv-party"), "cus-0010");
   await page.getByLabel("Description, line 1").fill("Rice 50 kg bags");
   await page.getByLabel("Quantity, line 1").fill(quantity);
   await page.getByLabel("Unit price, line 1").fill(price);
-  await page.getByLabel("Tax code, line 1").selectOption("tax-vat10");
+  await pickSelect(page, page.getByLabel("Tax code, line 1"), "tax-vat10");
   await page.getByTestId("invoice-submit").filter({ visible: true }).click();
   await expect(page.getByTestId("invoice-page").filter({ visible: true })).toHaveAttribute("data-status", "SUBMITTED");
 }
@@ -54,8 +54,8 @@ test.describe("receivables (SCR-09, SCR-10)", () => {
     // Receipt of 700.00: auto-allocation pays the first invoice and part of the second.
     await navTo(page, "Sales and Receivables", "Receipts");
     await page.getByTestId("new-payment").filter({ visible: true }).click();
-    await page.locator("#pay-party").selectOption("cus-0010");
-    await page.locator("#pay-account").selectOption({ label: "ABA-USD · ABA current account – USD" });
+    await pickSelect(page, page.locator("#pay-party"), "cus-0010");
+    await pickSelect(page, page.locator("#pay-account"), { label: "ABA-USD · ABA current account – USD" });
     await page.locator("#pay-amount").fill("700");
     await page.locator("#pay-reference").fill("TT-E2E-700");
     const grid = page.getByTestId("allocation-row").filter({ visible: true });
@@ -81,7 +81,7 @@ test.describe("receivables (SCR-09, SCR-10)", () => {
     await signInAs(page, "aro");
     await navTo(page, "Sales and Receivables", "Receipts");
     await page.getByTestId("new-payment").filter({ visible: true }).click();
-    await page.locator("#pay-party").selectOption("cus-0001");
+    await pickSelect(page, page.locator("#pay-party"), "cus-0001");
     await page.locator("#pay-amount").fill("99999");
     const first = page.getByTestId("allocation-row").filter({ visible: true }).first();
     await first.getByRole("textbox").fill("99999");
@@ -104,7 +104,7 @@ test.describe("payables (SCR-11, SCR-12)", () => {
     await signInAs(page, "apo");
     await navTo(page, "Purchases and Payables", "Supplier Invoices");
     await page.getByTestId("new-invoice").filter({ visible: true }).click();
-    await page.locator("#inv-party").selectOption("sup-0001");
+    await pickSelect(page, page.locator("#inv-party"), "sup-0001");
     await page.getByTestId("supplier-invoice-no").filter({ visible: true }).fill("inv 001");
     await page.getByTestId("supplier-invoice-no").filter({ visible: true }).press("Tab");
     await expect(page.getByText(/Already recorded as BILL-2027-\d{6}/)).toBeVisible();
@@ -184,7 +184,7 @@ test.describe("accessibility", () => {
     await signInAs(page, "aro");
     await navTo(page, "Sales and Receivables", "Customer Invoices");
     await page.getByTestId("new-invoice").filter({ visible: true }).click();
-    await page.locator("#inv-party").selectOption("cus-0001");
+    await pickSelect(page, page.locator("#inv-party"), "cus-0001");
     await expect(page.getByTestId("credit-panel").filter({ visible: true })).toBeVisible();
     await expectNoSeriousA11yIssues(page);
   });

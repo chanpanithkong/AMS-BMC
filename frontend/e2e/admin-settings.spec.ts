@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yIssues, navTo, signInAs, switchUser } from "./helpers";
+import { expectNoSeriousA11yIssues, navTo, pickSelect, signInAs, switchUser } from "./helpers";
 
 // Phase 7 end-to-end tests: SCR-16 Users & 3-View RBAC Matrix, SCR-18 Audit Trail,
 // SCR-19 System Settings (AT-CFG-01, AT-CFG-02), /profile/* self-service, Khmer i18n,
@@ -33,7 +33,7 @@ test.describe("administration, audit trail and settings (Phase 7)", () => {
     await expect(page.getByTestId("new-role-form")).toBeVisible();
 
     // Create a custom role copied from READONLY.
-    await page.locator("#role-copy").selectOption("READONLY");
+    await pickSelect(page, page.locator("#role-copy"), "READONLY");
     await page.locator("#role-code").fill("SR_AUDITOR");
     await page.locator("#role-name").fill("Senior Auditor");
     await page.getByRole("button", { name: "Create role" }).click();

@@ -11,6 +11,7 @@ import { AmountText } from "@/components/finance/amount";
 import { DateRangePicker } from "@/components/finance/date-range-picker";
 import { ReportHeader } from "@/components/finance/totals-panel";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { downloadExport, reportsApi, type ExportFormat } from "@/lib/api/endpoints/reports";
 import { useFiscalYears, useFormatters } from "@/lib/api/hooks";
 import type { TrialBalanceParams } from "@/lib/api/types/reports";
@@ -104,8 +105,8 @@ export function TrialBalancePage() {
               {[1, 2, 3].map((n) => <option key={n} value={n}>{t("gl.tb.levelN", { level: n })}</option>)}
             </NativeSelect>
           </label>
-          <label className="flex h-8 items-center gap-1.5 text-sm">
-            <input type="checkbox" className="size-4 accent-primary" checked={params.include_zero} onChange={(e) => setFilters({ zero: e.target.checked ? "true" : null })} />
+          <label className="flex h-8.5 cursor-pointer items-center gap-2 text-sm khmer-safe">
+            <Checkbox checked={params.include_zero} onCheckedChange={(v) => setFilters({ zero: v === true ? "true" : null })} />
             {t("gl.tb.includeZero")}
           </label>
         </div>

@@ -8,6 +8,7 @@ import { FilterBar, StatusTabs, useUrlFilters } from "@/components/data/filters"
 import { EmptyState, PageHeader } from "@/components/feedback/states";
 import { AmountText } from "@/components/finance/amount";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { StatusBadge } from "@/components/workflow/status-badge";
 import { customersApi, suppliersApi } from "@/lib/api/endpoints/arap";
 import type { Party } from "@/lib/api/types/arap";
@@ -56,8 +57,8 @@ export function PartyListPage({ kind }: { kind: DocKind }) {
       />
       <StatusTabs label={t("arap.parties.tabsLabel")} value={filters.status} onChange={(status) => setFilters({ status })} tabs={tabs.map((s) => ({ value: s, label: s ? t(`status.${s}`) : t("common.all") }))} />
       <FilterBar search={filters.search} onSearch={(search) => setFilters({ search })} searchPlaceholder={t("arap.parties.searchPlaceholder")} onClear={() => clear()} canClear={Boolean(filters.search || filters.owing)}>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" className="size-4" checked={filters.owing === "1"} onChange={(e) => setFilters({ owing: e.target.checked ? "1" : "" })} />
+        <label className="flex h-8.5 cursor-pointer items-center gap-2 text-sm khmer-safe">
+          <Checkbox checked={filters.owing === "1"} onCheckedChange={(v) => setFilters({ owing: v === true ? "1" : "" })} />
           {t("arap.parties.withBalance")}
         </label>
       </FilterBar>

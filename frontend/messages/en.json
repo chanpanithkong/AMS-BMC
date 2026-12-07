@@ -452,7 +452,14 @@
       "presets": "Quick ranges",
       "thisPeriod": "This period",
       "lastPeriod": "Last period",
-      "yearToDate": "Year to date"
+      "yearToDate": "Year to date",
+      "openCalendar": "Choose date",
+      "today": "Today",
+      "clear": "Clear",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "selectMonth": "Month",
+      "selectYear": "Year"
     },
     "totals": {
       "subtotal": "Subtotal",
@@ -613,7 +620,15 @@
       "shownNoTotal": "{shown} shown",
       "columns": "Columns",
       "sortBy": "Sort by {column}",
-      "openRow": "Open record"
+      "openRow": "Open record",
+      "showingRange": "{start}–{end} of {total} records",
+      "rows": "Rows",
+      "rowsPerPage": "Rows per page",
+      "pageOf": "Page {page} of {totalPages}",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "searchOptions": "Search options…",
+      "noMatchingOptions": "No matching options"
     },
     "filters": {
       "search": "Search",

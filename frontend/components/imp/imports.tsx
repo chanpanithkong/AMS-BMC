@@ -5,6 +5,7 @@ import { AlertTriangle, ArrowLeft, CheckCircle2, Download, FileUp, Info, Undo2 }
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { PaginationBar, SortableTh, useTablePager } from "@/components/data/data-table";
 import { EmptyState, ErrorState, PageHeader, TableSkeleton } from "@/components/feedback/states";
 import { FormField, NativeSelect, useErrorToast } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
@@ -61,7 +62,13 @@ export function ImportsPage() {
   const [wizard, setWizard] = useState(Boolean(initial.get("type")));
   const rollback = useMutation({ mutationFn: (id: string) => importsApi.rollback(id), onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["imports"] }); toast.success(t("imp.toast.rolledBack")); }, onError: errorToast });
   const signOff = useMutation({ mutationFn: importsApi.signOffOpening, onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["imports-status"] }), onError: errorToast });
-  const head = "px-2 py-2 text-left text-xs font-medium text-muted-foreground whitespace-nowrap";
+  const pager = useTablePager(history.data?.data ?? [], {
+    defaultPageSize: 10,
+    extractors: {
+      rows: (b) => b.total_rows,
+      at: (b) => b.committed_at ?? b.created_at,
+    },
+  });
   return (
     <div className="min-w-0 space-y-4" data-testid="imports-page">
       <PageHeader icon={FileUp} title={t("imp.title")} description={t("imp.description")} actions={canCreate && !wizard ? <Button size="sm" onClick={() => setWizard(true)} data-testid="new-import"><FileUp aria-hidden />{t("imp.new")}</Button> : undefined} />
@@ -72,31 +79,39 @@ export function ImportsPage() {
         </p>
       )}
       {wizard && <ImportWizard initialType={(initial.get("type") as ImportType) || null} initialTarget={initial.get("target")} onClose={() => setWizard(false)} />}
-      <section aria-labelledby="imp-history">
-        <h2 id="imp-history" className="mb-2 text-sm font-semibold">{t("imp.history")}</h2>
-        {history.isPending ? <TableSkeleton rows={3} /> : history.isError ? <ErrorState error={history.error} onRetry={() => history.refetch()} /> : history.data.data.length === 0 ? <EmptyState title={t("imp.empty")} className="rounded-lg border py-8" /> : (
-          <div className="relative overflow-x-auto rounded-lg border">
-            <table className="w-full min-w-[48rem] text-sm" data-testid="import-history">
-              <caption className="sr-only">{t("imp.history")}</caption>
-              <thead className="bg-muted/50"><tr>
-                {["type", "file", "rows", "status", "by", "at"].map((c) => <th key={c} scope="col" className={head}>{t(`imp.col.${c}`)}</th>)}
-                <th scope="col" className={head}><span className="sr-only">{t("arap.lines.actions")}</span></th>
-              </tr></thead>
-              <tbody>
-                {history.data.data.map((b) => (
-                  <tr key={b.id} className="border-t">
-                    <td className="px-2 py-1.5">{t(`imp.types.${b.type}.title`)}</td>
-                    <td className="px-2 py-1.5"><span className="block">{b.file_name}</span><span className="font-mono text-[10px] text-muted-foreground" title={b.file_hash}>{b.file_hash.slice(0, 12)}</span></td>
-                    <td className="px-2 py-1.5 tabular-nums">{t("imp.rowCounts", { valid: b.valid_rows, total: b.total_rows, errors: b.errors.length })}</td>
-                    <td className="px-2 py-1.5"><StatusBadge status={b.status} /></td>
-                    <td className="px-2 py-1.5">{b.created_by}</td>
-                    <td className="px-2 py-1.5 tabular-nums whitespace-nowrap">{format.dateTime(b.committed_at ?? b.created_at)}</td>
-                    <td className="px-2 py-1.5">{b.can_rollback && <Button size="sm" variant="ghost" onClick={() => rollback.mutate(b.id)} disabled={rollback.isPending}><Undo2 aria-hidden />{t("imp.rollback")}</Button>}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <section className="space-y-2.5" aria-labelledby="imp-history">
+        <h2 id="imp-history" className="text-sm font-semibold">{t("imp.history")}</h2>
+        {history.isPending ? <TableSkeleton rows={3} /> : history.isError ? <ErrorState error={history.error} onRetry={() => history.refetch()} /> : history.data.data.length === 0 ? <EmptyState title={t("imp.empty")} className="rounded-xl border py-8" /> : (
+          <>
+            <div className="relative overflow-x-auto rounded-xl border border-border bg-card shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+              <table className="w-full min-w-[48rem] text-sm" data-testid="import-history">
+                <caption className="sr-only">{t("imp.history")}</caption>
+                <thead className="border-b border-border bg-muted/45"><tr>
+                  <SortableTh sortKey="type" pager={pager}>{t("imp.col.type")}</SortableTh>
+                  <SortableTh sortKey="file_name" pager={pager}>{t("imp.col.file")}</SortableTh>
+                  <SortableTh sortKey="rows" pager={pager}>{t("imp.col.rows")}</SortableTh>
+                  <SortableTh sortKey="status" pager={pager}>{t("imp.col.status")}</SortableTh>
+                  <SortableTh sortKey="created_by" pager={pager}>{t("imp.col.by")}</SortableTh>
+                  <SortableTh sortKey="at" pager={pager}>{t("imp.col.at")}</SortableTh>
+                  <SortableTh><span className="sr-only">{t("arap.lines.actions")}</span></SortableTh>
+                </tr></thead>
+                <tbody className="divide-y divide-border">
+                  {pager.pagedItems.map((b) => (
+                    <tr key={b.id} className="transition-colors hover:bg-accent/35">
+                      <td className="px-3.5 py-2.5">{t(`imp.types.${b.type}.title`)}</td>
+                      <td className="px-3.5 py-2.5"><span className="block">{b.file_name}</span><span className="font-mono text-[10px] text-muted-foreground" title={b.file_hash}>{b.file_hash.slice(0, 12)}</span></td>
+                      <td className="px-3.5 py-2.5 tabular-nums">{t("imp.rowCounts", { valid: b.valid_rows, total: b.total_rows, errors: b.errors.length })}</td>
+                      <td className="px-3.5 py-2.5"><StatusBadge status={b.status} /></td>
+                      <td className="px-3.5 py-2.5">{b.created_by}</td>
+                      <td className="px-3.5 py-2.5 tabular-nums whitespace-nowrap">{format.dateTime(b.committed_at ?? b.created_at)}</td>
+                      <td className="px-3.5 py-2.5">{b.can_rollback && <Button size="sm" variant="ghost" onClick={() => rollback.mutate(b.id)} disabled={rollback.isPending}><Undo2 aria-hidden />{t("imp.rollback")}</Button>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <PaginationBar page={pager.page} totalPages={pager.totalPages} totalItems={pager.totalItems} pageSize={pager.pageSize} onPageChange={pager.setPage} onPageSizeChange={pager.setPageSize} />
+          </>
         )}
       </section>
     </div>
