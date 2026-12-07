@@ -64,8 +64,8 @@ function loadVisibility(key: string): VisibilityState {
 }
 
 /**
- * List table with server-side cursor pagination and sorting, column visibility saved per user, and
- * row click → detail (SRS NFR-USA-007, prompt §6). Loading, empty and error states are built in.
+ * GMS-BMC styled DataTable: elevated card wrapper, tinted uppercase column headers,
+ * server-side cursor pagination & sorting, per-user column visibility, and row click → detail.
  */
 export function DataTable<T>({
   tableId, columns, queryKey, fetchPage, getRowId, sort, onSortChange, onRowClick, pageSize = 50, caption, empty, toolbar,
@@ -114,27 +114,28 @@ export function DataTable<T>({
   const labelOf = (id: string, header: unknown, label?: string) => label ?? (typeof header === "string" ? header : id);
 
   return (
-    <div className="min-w-0 space-y-2">
+    <div className="min-w-0 space-y-2.5">
       <div className="flex items-center justify-between gap-2" data-print="hide">
-        <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
+        <p className="text-xs font-medium text-muted-foreground tabular-nums khmer-safe" role="status" aria-live="polite">
           {query.isSuccess && (total !== undefined ? t("shown", { shown: rows.length, total }) : t("shownNoTotal", { shown: rows.length }))}
         </p>
         <div className="flex items-center gap-2">
           {toolbar}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" className="rounded-lg bg-card shadow-xs">
                 <Columns3 aria-hidden />
                 {t("columns")}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="rounded-xl">
               {table.getAllLeafColumns().filter((c) => c.getCanHide()).map((column) => (
                 <DropdownMenuCheckboxItem
                   key={column.id}
                   checked={column.getIsVisible()}
                   onCheckedChange={(checked) => column.toggleVisibility(Boolean(checked))}
                   onSelect={(e) => e.preventDefault()}
+                  className="khmer-safe"
                 >
                   {labelOf(column.id, column.columnDef.header, column.columnDef.meta?.label)}
                 </DropdownMenuCheckboxItem>
@@ -144,7 +145,7 @@ export function DataTable<T>({
         </div>
       </div>
 
-      <div className="relative overflow-x-auto rounded-lg border bg-card">
+      <div className="relative overflow-x-auto rounded-xl border border-border bg-card shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
         {query.isPending ? (
           <TableSkeleton columns={Math.min(columns.length, 6)} />
         ) : query.isError ? (
@@ -154,7 +155,7 @@ export function DataTable<T>({
         ) : (
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">{caption}</caption>
-            <thead className="bg-muted/50">
+            <thead className="border-b border-border bg-muted/45">
               {table.getHeaderGroups().map((group) => (
                 <tr key={group.id}>
                   {group.headers.map((header) => {
@@ -167,13 +168,19 @@ export function DataTable<T>({
                         key={header.id}
                         scope="col"
                         aria-sort={direction}
-                        className={cn("px-3 py-2 text-xs font-medium whitespace-nowrap text-muted-foreground", alignClass(meta?.align))}
+                        className={cn(
+                          "px-3.5 py-2.5 text-[11.5px] font-semibold tracking-wide whitespace-nowrap text-muted-foreground uppercase khmer-safe",
+                          alignClass(meta?.align),
+                        )}
                       >
                         {key && onSortChange ? (
                           <button
                             type="button"
                             onClick={() => toggleSort(key)}
-                            className="inline-flex items-center gap-1 rounded outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                            className={cn(
+                              "inline-flex cursor-pointer items-center gap-1 rounded outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                              direction && "font-bold text-primary",
+                            )}
                             aria-label={t("sortBy", { column: labelOf(header.column.id, header.column.columnDef.header, meta?.label) })}
                           >
                             {content}
@@ -188,11 +195,14 @@ export function DataTable<T>({
                 </tr>
               ))}
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-border">
               {table.getRowModel().rows.map((row) => (
                 <tr
                   key={row.id}
-                  className={cn("border-t", onRowClick && "cursor-pointer hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none")}
+                  className={cn(
+                    "transition-colors",
+                    onRowClick && "cursor-pointer hover:bg-accent/35 focus-visible:bg-accent/35 focus-visible:outline-none",
+                  )}
                   tabIndex={onRowClick ? 0 : undefined}
                   onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                   onKeyDown={onRowClick ? (e) => {
@@ -200,7 +210,14 @@ export function DataTable<T>({
                   } : undefined}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className={cn("px-3 py-2", alignClass(cell.column.columnDef.meta?.align), cell.column.columnDef.meta?.align === "right" && "tabular-nums")}>
+                    <td
+                      key={cell.id}
+                      className={cn(
+                        "px-3.5 py-2.5 khmer-safe",
+                        alignClass(cell.column.columnDef.meta?.align),
+                        cell.column.columnDef.meta?.align === "right" && "tabular-nums",
+                      )}
+                    >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
@@ -212,8 +229,8 @@ export function DataTable<T>({
       </div>
 
       {query.hasNextPage && (
-        <div className="flex justify-center" data-print="hide">
-          <Button variant="outline" size="sm" onClick={() => query.fetchNextPage()} disabled={query.isFetchingNextPage}>
+        <div className="flex justify-center pt-1" data-print="hide">
+          <Button variant="outline" size="sm" className="rounded-lg bg-card shadow-xs" onClick={() => query.fetchNextPage()} disabled={query.isFetchingNextPage}>
             {query.isFetchingNextPage && <Loader2 className="animate-spin" aria-hidden />}
             {query.isFetchingNextPage ? t("loading") : t("loadMore")}
           </Button>

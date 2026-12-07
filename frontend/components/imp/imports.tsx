@@ -64,7 +64,7 @@ export function ImportsPage() {
   const head = "px-2 py-2 text-left text-xs font-medium text-muted-foreground whitespace-nowrap";
   return (
     <div className="min-w-0 space-y-4" data-testid="imports-page">
-      <PageHeader title={t("imp.title")} description={t("imp.description")} actions={canCreate && !wizard ? <Button size="sm" onClick={() => setWizard(true)} data-testid="new-import"><FileUp aria-hidden />{t("imp.new")}</Button> : undefined} />
+      <PageHeader icon={FileUp} title={t("imp.title")} description={t("imp.description")} actions={canCreate && !wizard ? <Button size="sm" onClick={() => setWizard(true)} data-testid="new-import"><FileUp aria-hidden />{t("imp.new")}</Button> : undefined} />
       {status.data && !status.data.opening_signed_off && (
         <p className="flex flex-wrap items-center gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm" role="status" data-testid="opening-not-signed-off">
           <AlertTriangle className="size-4 text-warning" aria-hidden />{t("imp.openingNotSignedOff")}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, Grid3X3, ListChecks, Save, Search, ShieldAlert, SlidersHorizontal } from "lucide-react";
+import { Check, Clock, Copy, Grid3X3, ListChecks, Save, Search, ShieldAlert, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -127,6 +127,7 @@ export function RolesPage() {
   return (
     <div className="min-w-0 space-y-4">
       <PageHeader
+        icon={ShieldCheck}
         title={t("admin.roles.title")}
         description={t("admin.roles.description")}
         actions={
@@ -168,23 +169,43 @@ export function RolesPage() {
         <ErrorState error={permissionsQuery.error} onRetry={() => permissionsQuery.refetch()} />
       ) : (
         <>
-          {/* KPI Summary Strip */}
+          {/* GMS-BMC StatCard KPI Summary Strip */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border bg-card p-3.5">
-              <p className="text-xs font-medium text-muted-foreground">{t("admin.roles.kpi.totalRoles")}</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">{roles.data.length}</p>
+            <div className="rounded-xl border border-border bg-gradient-to-b from-card to-muted/30 p-4 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium text-muted-foreground khmer-safe">{t("admin.roles.kpi.totalRoles")}</p>
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+                  <ShieldCheck className="size-4" />
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-semibold tabular-nums">{roles.data.length}</p>
             </div>
-            <div className="rounded-xl border bg-card p-3.5">
-              <p className="text-xs font-medium text-muted-foreground">{t("admin.roles.kpi.totalPermissions")}</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">{allPerms.length}</p>
+            <div className="rounded-xl border border-border bg-gradient-to-b from-card to-muted/30 p-4 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium text-muted-foreground khmer-safe">{t("admin.roles.kpi.totalPermissions")}</p>
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-info-soft text-info" aria-hidden>
+                  <Grid3X3 className="size-4" />
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-semibold tabular-nums">{allPerms.length}</p>
             </div>
-            <div className="rounded-xl border bg-card p-3.5">
-              <p className="text-xs font-medium text-muted-foreground">{t("admin.roles.kpi.sensitivePermissions")}</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums text-warning">{sensitivePerms.length}</p>
+            <div className="rounded-xl border border-border bg-gradient-to-b from-card to-muted/30 p-4 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium text-muted-foreground khmer-safe">{t("admin.roles.kpi.sensitivePermissions")}</p>
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-warning-soft text-warning" aria-hidden>
+                  <ShieldAlert className="size-4" />
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-semibold text-warning tabular-nums">{sensitivePerms.length}</p>
             </div>
-            <div className="rounded-xl border bg-card p-3.5">
-              <p className="text-xs font-medium text-muted-foreground">{t("admin.roles.kpi.pendingApprovals")}</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">
+            <div className="rounded-xl border border-border bg-gradient-to-b from-card to-muted/30 p-4 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-medium text-muted-foreground khmer-safe">{t("admin.roles.kpi.pendingApprovals")}</p>
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-gold/15 text-gold-foreground" aria-hidden>
+                  <Clock className="size-4" />
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-semibold tabular-nums">
                 {roles.data.filter((r) => Boolean(r.pending)).length}
               </p>
             </div>
@@ -392,7 +413,7 @@ export function RolesPage() {
                             return (
                               <td key={`${r.code}-${perm}`} className="px-2 py-1.5 text-center">
                                 {granted ? (
-                                  <span className="inline-flex size-5 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                                  <span className="inline-flex size-5 items-center justify-center rounded-full bg-success-soft text-success">
                                     <Check className="size-3.5" aria-hidden />
                                     <span className="sr-only">{t("common.yes")}</span>
                                   </span>
@@ -571,6 +592,7 @@ function RoleView({ role, all, sensitive }: { role: Role; all: string[]; sensiti
   return (
     <div className="space-y-4" data-testid="role-page">
       <PageHeader
+        icon={ShieldCheck}
         title={`${role.code} · ${locale === "km" ? role.name_km || role.name : role.name}`}
         description={role.is_default ? t("admin.roles.default") : t("admin.roles.custom", { base: role.base_role })}
         badge={<StatusBadge status={role.is_active ? "ACTIVE" : "INACTIVE"} />}

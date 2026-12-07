@@ -21,13 +21,13 @@ interface FormFieldProps {
 export function FormField({ id, label, error, hint, required, className, children }: FormFieldProps) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-sm font-medium text-foreground khmer-safe">
         {label}
         {required && <span className="text-destructive" aria-hidden> *</span>}
       </label>
       {children}
-      {hint && !error && <p id={`${id}-hint`} className="text-xs text-muted-foreground">{hint}</p>}
-      {error && <p id={`${id}-error`} className="text-xs text-destructive" role="alert">{error}</p>}
+      {hint && !error && <p id={`${id}-hint`} className="text-xs text-muted-foreground khmer-safe">{hint}</p>}
+      {error && <p id={`${id}-error`} className="text-xs text-destructive khmer-safe" role="alert">{error}</p>}
     </div>
   );
 }
@@ -35,15 +35,19 @@ export function FormField({ id, label, error, hint, required, className, childre
 export const describedBy = (id: string, error?: string, hint?: string) =>
   error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
-/** Native select styled like the inputs; quick for forms and fully keyboard operable. */
+const SELECT_CHEVRON =
+  "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")] bg-[position:right_0.55rem_center] bg-no-repeat";
+
+/** GMS-BMC styled select control with custom chevron, card surface, and full keyboard accessibility. */
 export function NativeSelect({ className, children, ...props }: React.ComponentProps<"select">) {
   return (
     <select
       {...props}
       className={cn(
-        "h-8 w-full min-w-0 rounded-lg border border-input bg-background px-2 text-sm outline-none",
-        "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
-        "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
+        "h-8.5 w-full min-w-0 appearance-none rounded-lg border border-input bg-card pr-7 pl-2.5 text-sm text-foreground shadow-[0_1px_2px_0_rgb(0_0_0/0.04)] outline-none transition-colors khmer-safe",
+        SELECT_CHEVRON,
+        "hover:border-primary/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50",
+        "aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20",
         className,
       )}
     >

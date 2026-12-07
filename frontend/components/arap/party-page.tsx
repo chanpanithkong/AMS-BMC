@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Loader2, Plus, Printer, Save, ShieldAlert, ShieldCheck, Trash2 } from "lucide-react";
+import { AlertTriangle, Building2, Loader2, Plus, Printer, Save, ShieldAlert, ShieldCheck, Trash2, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -40,7 +40,7 @@ export function PartyPage({ kind, id }: { kind: DocKind; id: string }) {
   const apiOf = kind === "AR" ? customersApi : suppliersApi;
   const isNew = id === "new";
   const query = useQuery({ queryKey: ["party", kind, id, companyId], queryFn: ({ signal }) => apiOf.get(id, signal), enabled: !isNew });
-  if (isNew) return <div><PageHeader title={t(`${SIDE[kind].ns}.newParty`)} /><PartyForm kind={kind} party={null} /></div>;
+  if (isNew) return <div><PageHeader icon={kind === "AR" ? Users : Building2} title={t(`${SIDE[kind].ns}.newParty`)} /><PartyForm kind={kind} party={null} /></div>;
   if (query.isPending) return <FormSkeleton fields={8} />;
   if (query.isError) {
     return isApiError(query.error) && query.error.code === "NOT_FOUND" ? <EmptyState title={t("arap.parties.notFound")} /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />;
@@ -71,6 +71,7 @@ function PartyView({ kind, party: p }: { kind: DocKind; party: Party }) {
   return (
     <div className="min-w-0 space-y-4" data-testid="party-page" data-status={p.status}>
       <PageHeader
+        icon={kind === "AR" ? Users : Building2}
         title={`${p.code} · ${nameOf(p)}`}
         badge={<StatusBadge status={p.status} />}
         description={p.name_km && p.name_km !== nameOf(p) ? p.name_km : p.name}

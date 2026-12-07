@@ -1,6 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
+import { CheckSquare } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DataTable } from "@/components/data/data-table";
 import { EmptyState, PageHeader } from "@/components/feedback/states";
@@ -55,7 +56,7 @@ export function ApprovalsPage() {
 
   return (
     <div className="min-w-0">
-      <PageHeader title={t("gl.approvals.title")} description={t("gl.approvals.description")} />
+      <PageHeader icon={CheckSquare} title={t("gl.approvals.title")} description={t("gl.approvals.description")} />
       <DataTable<ApprovalItem>
         tableId="approvals"
         caption={t("gl.approvals.title")}

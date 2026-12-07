@@ -11,11 +11,11 @@ import { cn } from "@/lib/utils";
 type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 
 const TONE_CLASS: Record<Tone, string> = {
-  neutral: "border-border bg-muted text-foreground",
-  info: "border-info/30 bg-info/10 text-info",
-  success: "border-success/30 bg-success/10 text-success",
-  warning: "border-warning/30 bg-warning/10 text-warning",
-  danger: "border-destructive/30 bg-destructive/10 text-destructive",
+  neutral: "border-border bg-secondary text-secondary-foreground",
+  info: "border-info/25 bg-info-soft text-info",
+  success: "border-success/25 bg-success-soft text-success",
+  warning: "border-warning/30 bg-warning-soft text-warning",
+  danger: "border-danger/25 bg-danger-soft text-danger",
 };
 
 const STATUS: Record<AnyStatus, { tone: Tone; icon: LucideIcon }> = {
@@ -57,7 +57,7 @@ interface StatusBadgeProps {
   className?: string;
 }
 
-/** Status is always text plus colour plus icon, never colour alone (SRS §14.1). */
+/** GMS-BMC pill StatusBadge: always text plus semantic soft tint plus icon (SRS §14.1). */
 export function StatusBadge({ status, className }: StatusBadgeProps) {
   const t = useTranslations("status");
   const { tone, icon: Icon } = STATUS[status] ?? STATUS.DRAFT;
@@ -66,12 +66,12 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
       data-slot="badge"
       data-status={status}
       className={cn(
-        "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap khmer-safe",
         TONE_CLASS[tone],
         className,
       )}
     >
-      <Icon className="size-3" aria-hidden />
+      <Icon className="size-3 shrink-0" aria-hidden />
       {t(status)}
     </span>
   );

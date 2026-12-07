@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Download, ShieldCheck, ShieldX } from "lucide-react";
+import { Download, ScrollText, ShieldCheck, ShieldX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { DataTable } from "@/components/data/data-table";
@@ -72,7 +72,7 @@ export function AuditTrailPage() {
 
   return (
     <div className="min-w-0">
-      <PageHeader title={t("audit.title")} description={t("audit.description")}
+      <PageHeader icon={ScrollText} title={t("audit.title")} description={t("audit.description")}
         actions={<Can permission="aud.export"><Button size="sm" variant="outline" onClick={doExport} disabled={exporting} data-testid="audit-export"><Download aria-hidden />{t("audit.export")}</Button></Can>} />
       {integrity.data && (
         <p className={`mb-3 flex items-center gap-2 rounded-lg border p-3 text-sm ${integrity.data.ok ? "border-success/30 bg-success/5" : "border-destructive/40 bg-destructive/5 text-destructive"}`} role="status" data-testid="audit-integrity" data-ok={integrity.data.ok}>

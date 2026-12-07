@@ -1,19 +1,20 @@
 "use client";
 
 import {
-  BarChart3, BookOpen, Boxes, Building2, CheckSquare, ChevronDown, Landmark, LayoutDashboard, PanelLeftClose,
-  PanelLeftOpen, Percent, Receipt, ScrollText, Settings, ShoppingCart, Target, Users, Wallet, type LucideIcon,
+  BarChart3, BookOpen, Boxes, Building2, CheckSquare, ChevronDown, Landmark, LayoutDashboard,
+  Percent, Receipt, ScrollText, Settings, ShoppingCart, Target, Users, Wallet, type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { AppLink, useBarePathname } from "@/lib/i18n/navigation";
+import { useCurrentCompany, useSession } from "@/lib/auth/session";
+import { AppLink, useAppLocale, useBarePathname } from "@/lib/i18n/navigation";
 import { useAccessContext } from "@/lib/rbac/can";
 import { visibleMenu, type VisibleGroup } from "@/lib/rbac/menu";
 import { useUiStore } from "@/lib/stores/ui";
 import { cn } from "@/lib/utils";
+import { useLocalName } from "./switchers";
 
 const ICONS: Record<string, LucideIcon> = {
   LayoutDashboard, BookOpen, Receipt, ShoppingCart, Landmark, Wallet, Building2, Boxes, Target, BarChart3, Percent,
@@ -35,9 +36,9 @@ function NavGroup({ group, collapsed, pathname, onNavigate }: {
   const single = group.items.length === 1;
   const label = t(group.labelKey);
   const rowClass = cn(
-    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none transition-colors",
-    "hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring",
-    active && "font-medium text-primary",
+    "group relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none transition-colors khmer-safe",
+    "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring",
+    active && !single && "font-semibold text-foreground",
     collapsed && "justify-center px-0",
   );
 
@@ -49,10 +50,13 @@ function NavGroup({ group, collapsed, pathname, onNavigate }: {
         onClick={onNavigate}
         aria-label={collapsed ? label : undefined}
         aria-current={single && active ? "page" : undefined}
-        className={cn(rowClass, single && active && "bg-sidebar-accent")}
+        className={cn(
+          rowClass,
+          active && "bg-card font-medium text-foreground shadow-[0_1px_2px_0_rgb(0_0_0/0.06)] ring-1 ring-sidebar-border hover:bg-card",
+        )}
       >
-        <Icon className="size-4 shrink-0" aria-hidden />
-        {!collapsed && <span className="truncate">{label}</span>}
+        <Icon className={cn("size-[17px] shrink-0 text-muted-foreground group-hover:text-sidebar-accent-foreground", active && "text-primary")} aria-hidden />
+        {!collapsed && <span className="flex-1 truncate">{label}</span>}
       </AppLink>
     );
     if (!collapsed) return <li>{link}</li>;
@@ -69,12 +73,12 @@ function NavGroup({ group, collapsed, pathname, onNavigate }: {
   return (
     <li>
       <button type="button" className={rowClass} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Icon className="size-4 shrink-0" aria-hidden />
+        <Icon className={cn("size-[17px] shrink-0 text-muted-foreground group-hover:text-sidebar-accent-foreground", active && "text-primary")} aria-hidden />
         <span className="flex-1 truncate text-left">{label}</span>
-        <ChevronDown className={cn("size-4 shrink-0 transition-transform", open && "rotate-180")} aria-hidden />
+        <ChevronDown className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform duration-150", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
-        <ul className="mt-0.5 ml-4 space-y-0.5 border-l pl-2">
+        <ul className="mt-1 ml-3.5 space-y-0.5 border-l border-sidebar-border pl-2.5">
           {group.items.map((entry) => {
             const current = isActive(pathname, entry.path) &&
               !group.items.some((o) => o !== entry && o.path.length > entry.path.length && isActive(pathname, o.path));
@@ -85,9 +89,9 @@ function NavGroup({ group, collapsed, pathname, onNavigate }: {
                   onClick={onNavigate}
                   aria-current={current ? "page" : undefined}
                   className={cn(
-                    "block truncate rounded-md px-2 py-1.5 text-sm text-muted-foreground outline-none",
-                    "hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                    current && "bg-sidebar-accent font-medium text-foreground",
+                    "block truncate rounded-lg px-2.5 py-1.5 text-[13px] text-muted-foreground outline-none transition-colors khmer-safe",
+                    "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                    current && "bg-card font-medium text-foreground shadow-[0_1px_2px_0_rgb(0_0_0/0.06)] ring-1 ring-sidebar-border hover:bg-card",
                   )}
                 >
                   {t(entry.labelKey)}
@@ -110,8 +114,8 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
   // eslint-disable-next-line react-hooks/exhaustive-deps -- access is rebuilt each render; keys track its content
   const groups = useMemo(() => visibleMenu(access), [roleKey, permissionKey]);
   return (
-    <nav aria-label={t("mainNavigation")} className="flex-1 overflow-y-auto p-2">
-      <ul className="space-y-0.5">
+    <nav aria-label={t("mainNavigation")} className="scrollbar-thin flex-1 overflow-y-auto px-2.5 py-2.5">
+      <ul className="space-y-1">
         {groups.map((group) => (
           <NavGroup key={group.id} group={group} collapsed={collapsed} pathname={pathname} onNavigate={onNavigate} />
         ))}
@@ -123,25 +127,65 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
 function Brand({ collapsed }: { collapsed: boolean }) {
   const t = useTranslations("app");
   return (
-    <div className={cn("flex h-14 items-center gap-2 border-b px-3", collapsed && "justify-center px-0")}>
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground" aria-hidden>
-        A
-      </div>
-      {!collapsed && (
-        <div className="min-w-0 leading-tight">
-          <p className="truncate text-sm font-semibold">{t("shortName")}</p>
-          <p className="truncate text-xs text-muted-foreground">{t("name")}</p>
-        </div>
-      )}
+    <div className={cn("flex h-16 shrink-0 items-center border-b border-sidebar-border px-3", collapsed && "justify-center px-0")}>
+      <AppLink href="/dashboard" className="flex min-w-0 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <span className="relative grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-primary/75 text-primary-foreground shadow-sm ring-1 ring-primary/20" aria-hidden>
+          <Landmark className="size-4" />
+          <span className="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-sidebar bg-gold" />
+        </span>
+        {!collapsed && (
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-[15px] font-semibold tracking-tight text-foreground">{t("shortName")}-BMC</p>
+            <p className="truncate text-[11px] text-muted-foreground khmer-safe">{t("name")}</p>
+          </div>
+        )}
+      </AppLink>
     </div>
   );
 }
 
-/** Collapsible left sidebar for desktop and tablet; a drawer on phones. */
+/** GMS-BMC Bottom Identity Card showing active user, role pill, and active branch/company code. */
+function SidebarIdentityCard() {
+  const t = useTranslations();
+  const locale = useAppLocale();
+  const localName = useLocalName();
+  const user = useSession((s) => s.user);
+  const company = useCurrentCompany();
+  const branchId = useUiStore((s) => s.branchId);
+  if (!user || !company) return null;
+
+  const branch = company.branches.find((b) => b.id === branchId);
+  const displayName = locale === "km" && user.full_name_km ? user.full_name_km : user.full_name;
+  const primaryRole = user.roles[0] ? t(`roles.${user.roles[0]}`) : "";
+
+  return (
+    <div className="p-2.5 pt-1">
+      <div className="rounded-xl border border-sidebar-border bg-background/80 px-3 py-2.5 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="min-w-0 truncate text-xs font-semibold text-foreground khmer-safe">{displayName}</span>
+          {primaryRole && (
+            <span className="ml-auto max-w-28 shrink-0 truncate rounded-md bg-sidebar-accent px-1.5 py-0.5 text-[10px] font-medium text-sidebar-accent-foreground khmer-safe">
+              {primaryRole}
+            </span>
+          )}
+        </div>
+        <div className="mt-2 flex items-baseline gap-2 border-t border-sidebar-border pt-1.5 text-[11px]">
+          <span className="min-w-0 flex-1 truncate text-muted-foreground khmer-safe">
+            {branch ? localName(branch) : t("shell.allBranches")}
+          </span>
+          <span className="shrink-0 font-mono text-[10.5px] font-medium text-muted-foreground">
+            {branch ? branch.code : company.code}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Collapsible GMS-BMC left sidebar for desktop and tablet; Sheet drawer on phones. */
 export function Sidebar() {
   const t = useTranslations("nav");
   const collapsed = useUiStore((s) => s.sidebarCollapsed);
-  const toggle = useUiStore((s) => s.toggleSidebar);
   const mobileOpen = useUiStore((s) => s.mobileNavOpen);
   const setMobileOpen = useUiStore((s) => s.setMobileNavOpen);
 
@@ -149,29 +193,26 @@ export function Sidebar() {
     <>
       <aside
         data-print="hide"
+        data-slot="sidebar"
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground transition-[width] md:flex",
-          collapsed ? "w-14" : "w-64",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 md:flex",
+          collapsed ? "w-[4rem]" : "w-[16.75rem]",
         )}
       >
         <Brand collapsed={collapsed} />
         <NavList collapsed={collapsed} />
-        <div className={cn("border-t p-2", collapsed && "flex justify-center")}>
-          <Button variant="ghost" size={collapsed ? "icon" : "sm"} onClick={toggle} aria-label={collapsed ? t("expand") : t("collapse")}>
-            {collapsed ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
-            {!collapsed && <span>{t("collapse")}</span>}
-          </Button>
-        </div>
+        {!collapsed && <SidebarIdentityCard />}
       </aside>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-72 gap-0 p-0">
+        <SheetContent side="left" className="w-72 gap-0 bg-sidebar p-0 text-sidebar-foreground">
           <SheetHeader className="sr-only">
             <SheetTitle>{t("mainNavigation")}</SheetTitle>
             <SheetDescription>{t("mainNavigation")}</SheetDescription>
           </SheetHeader>
           <Brand collapsed={false} />
           <NavList collapsed={false} onNavigate={() => setMobileOpen(false)} />
+          <SidebarIdentityCard />
         </SheetContent>
       </Sheet>
     </>

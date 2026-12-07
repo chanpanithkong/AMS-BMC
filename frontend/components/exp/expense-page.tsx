@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, Info, Undo2, XCircle } from "lucide-react";
+import { Ban, Info, Receipt, Undo2, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -33,7 +33,7 @@ export function ExpensePage({ id }: { id: string }) {
   const t = useTranslations();
   const isNew = id === "new";
   const query = useQuery({ queryKey: ["expense", id], queryFn: ({ signal }) => expensesApi.get(id, signal), enabled: !isNew });
-  if (isNew) return <div><PageHeader title={t("exp.newTitle")} /><ExpenseForm expense={null} /></div>;
+  if (isNew) return <div><PageHeader icon={Receipt} title={t("exp.newTitle")} /><ExpenseForm expense={null} /></div>;
   if (query.isPending) return <FormSkeleton fields={8} />;
   if (query.isError) {
     return isApiError(query.error) && query.error.code === "NOT_FOUND" ? <EmptyState title={t("exp.notFound")} /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />;
@@ -99,6 +99,7 @@ function ExpenseView({ expense: e }: { expense: Expense }) {
     <div className="space-y-4" data-testid="expense-page" data-status={e.status}>
       <div>
         <PageHeader
+          icon={Receipt}
           title={e.number ? t("exp.titleNo", { number: e.number }) : t("exp.draftTitle")}
           badge={<StatusBadge status={e.status} />}
           description={`${e.description} · ${t("gl.journal.fields.preparer")}: ${e.preparer_name}`}

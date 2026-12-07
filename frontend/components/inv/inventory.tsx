@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Send } from "lucide-react";
+import { AlertTriangle, Boxes, CheckCircle2, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -52,7 +52,7 @@ export function InventoryPage() {
   const head = "px-2 py-2 text-left text-xs font-medium text-muted-foreground whitespace-nowrap";
   return (
     <div className="min-w-0 space-y-4" data-testid="inventory-page">
-      <PageHeader title={t("inv.title")} description={t("inv.description")} />
+      <PageHeader icon={Boxes} title={t("inv.title")} description={t("inv.description")} />
       <section className="rounded-xl border bg-card p-4" aria-labelledby="inv-rec-title" data-testid="inv-reconciliation">
         <h2 id="inv-rec-title" className="mb-2 text-sm font-semibold">{t("inv.recTitle")}</h2>
         {rec.isPending ? <TableSkeleton rows={2} /> : rec.isError ? <ErrorState compact error={rec.error} onRetry={() => rec.refetch()} /> : (

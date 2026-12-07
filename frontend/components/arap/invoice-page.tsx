@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, FileMinus, Info, Printer, Undo2, Wallet, XCircle } from "lucide-react";
+import { Ban, FileMinus, Info, Printer, Receipt, Undo2, Wallet, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -37,7 +37,7 @@ export function InvoicePage({ kind, id }: { kind: DocKind; id: string }) {
   const isNew = id === "new";
   const apiOf = kind === "AR" ? customerInvoicesApi : supplierInvoicesApi;
   const query = useQuery({ queryKey: ["invoice", kind, id], queryFn: ({ signal }) => apiOf.get(id, signal), enabled: !isNew });
-  if (isNew) return <div><PageHeader title={t(`${SIDE[kind].ns}.newInvoice`)} /><InvoiceForm kind={kind} invoice={null} /></div>;
+  if (isNew) return <div><PageHeader icon={Receipt} title={t(`${SIDE[kind].ns}.newInvoice`)} /><InvoiceForm kind={kind} invoice={null} /></div>;
   if (query.isPending) return <FormSkeleton fields={8} />;
   if (query.isError) {
     return isApiError(query.error) && query.error.code === "NOT_FOUND" ? <EmptyState title={t("arap.invoices.notFound")} /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />;
@@ -116,6 +116,7 @@ function InvoiceView({ kind, invoice: inv }: { kind: DocKind; invoice: Invoice }
     <div className="space-y-4" data-testid="invoice-page" data-status={inv.status}>
       <div data-print="hide">
         <PageHeader
+          icon={Receipt}
           title={title}
           badge={<StatusBadge status={inv.status} />}
           description={`${party}${inv.supplier_invoice_no ? ` · ${t("arap.form.supplierNo")}: ${inv.supplier_invoice_no}` : ""} · ${t("gl.journal.fields.preparer")}: ${inv.preparer_name}`}

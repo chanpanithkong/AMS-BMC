@@ -1,7 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus } from "lucide-react";
+import { Building2, Plus, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DataTable } from "@/components/data/data-table";
 import { FilterBar, StatusTabs, useUrlFilters } from "@/components/data/filters";
@@ -49,6 +49,7 @@ export function PartyListPage({ kind }: { kind: DocKind }) {
   return (
     <div className="min-w-0">
       <PageHeader
+        icon={kind === "AR" ? Users : Building2}
         title={t(`${side.ns}.partiesTitle`)}
         description={t(`${side.ns}.partiesDescription`)}
         actions={<Can permission={`${side.partyPerm}.manage` as Permission}><Button size="sm" asChild data-testid="new-party"><AppLink href={`${side.partyPath}/new`}><Plus aria-hidden />{t(`${side.ns}.newParty`)}</AppLink></Button></Can>}

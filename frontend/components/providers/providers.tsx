@@ -63,9 +63,11 @@ function Bootstrap({ locale, children }: { locale: Locale; children: ReactNode }
 
 export function SplashScreen() {
   return (
-    <div className="flex min-h-dvh items-center justify-center" role="status" aria-live="polite">
-      <div className="size-8 animate-spin rounded-full border-2 border-muted border-t-primary" />
-      <span className="sr-only">Loading…</span>
+    <div className="flex min-h-dvh items-center justify-center bg-sidebar text-muted-foreground" role="status" aria-live="polite">
+      <div className="flex items-center gap-2.5 text-sm font-medium">
+        <div className="size-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        <span className="sr-only">Loading…</span>
+      </div>
     </div>
   );
 }
@@ -79,9 +81,19 @@ interface ProvidersProps {
 export function Providers({ locale, messages, children }: ProvidersProps) {
   const [queryClient] = useState(makeQueryClient);
 
-  // Remember the language for the next visit.
+  // Remember the language and restore saved GMS-style accent + text-scale preferences.
   useEffect(() => {
     document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
+    try {
+      const accent = localStorage.getItem("ams.accent");
+      const text = localStorage.getItem("ams.text");
+      if (accent && accent !== "emerald") document.documentElement.setAttribute("data-accent", accent);
+      else document.documentElement.removeAttribute("data-accent");
+      if (text && text !== "md") document.documentElement.setAttribute("data-text", text);
+      else document.documentElement.removeAttribute("data-text");
+    } catch {
+      // storage unavailable
+    }
   }, [locale]);
 
   return (

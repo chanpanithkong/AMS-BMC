@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Ban, Loader2, Printer, Save, Send, ShieldAlert, ShieldCheck, XCircle } from "lucide-react";
+import { AlertTriangle, Ban, Loader2, Printer, Save, Send, ShieldAlert, ShieldCheck, Wallet, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -76,7 +76,7 @@ export function PaymentPage({ side, id }: { side: DocKind; id: string }) {
   const isNew = id === "new";
   const apiOf = side === "AR" ? receiptsApi : supplierPaymentsApi;
   const query = useQuery({ queryKey: ["payment", side, id], queryFn: ({ signal }) => apiOf.get(id, signal), enabled: !isNew });
-  if (isNew) return <div><PageHeader title={t(`${SIDE[side].ns}.newPayment`)} /><PaymentForm side={side} payment={null} /></div>;
+  if (isNew) return <div><PageHeader icon={Wallet} title={t(`${SIDE[side].ns}.newPayment`)} /><PaymentForm side={side} payment={null} /></div>;
   if (query.isPending) return <FormSkeleton fields={6} />;
   if (query.isError) {
     return isApiError(query.error) && query.error.code === "NOT_FOUND" ? <EmptyState title={t("arap.payments.notFound")} /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />;
@@ -306,6 +306,7 @@ function PaymentView({ side, payment: p }: { side: DocKind; payment: PartyPaymen
     <div className="space-y-4" data-testid="payment-page" data-status={p.status}>
       <div data-print="hide">
         <PageHeader
+          icon={Wallet}
           title={title}
           badge={<StatusBadge status={p.status} />}
           description={`${party} · ${t("gl.journal.fields.preparer")}: ${p.preparer_name}`}

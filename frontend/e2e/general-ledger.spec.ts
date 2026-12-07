@@ -117,6 +117,15 @@ test.describe("journals (SCR-04/05/06)", () => {
     await expect(page.getByTestId("journal-page")).toHaveAttribute("data-status", "REVERSED");
     await expect(page.getByTestId("reverse")).toHaveCount(0);
     await expect(page.getByText(/Reversed by JV-2027-/)).toBeVisible();
+
+    // Verify A5 and COPY reprint watermark options on the printable voucher (SRS §15.4).
+    await page.evaluate(() => { window.print = () => {}; });
+    await page.getByTestId("print-voucher").click();
+    await page.getByTestId("print-voucher-copy").click();
+    await expect(page.getByTestId("journal-voucher")).toHaveAttribute("data-copy", "true");
+    await page.getByTestId("print-voucher").click();
+    await page.getByTestId("print-voucher-a5").click();
+    await expect(page.getByTestId("journal-voucher")).toHaveAttribute("data-paper", "a5");
   });
 });
 

@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, Ban, Loader2, Save, Send, XCircle } from "lucide-react";
+import { AlertTriangle, Ban, FileMinus, Loader2, Save, Send, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -52,7 +52,7 @@ export function CreditNoteListPage() {
   ];
   return (
     <div className="min-w-0">
-      <PageHeader title={t("arap.credit.listTitle")} description={t("arap.credit.listDescription")} />
+      <PageHeader icon={FileMinus} title={t("arap.credit.listTitle")} description={t("arap.credit.listDescription")} />
       <StatusTabs label={t("arap.invoices.tabsLabel")} value={filters.status} onChange={(status) => setFilters({ status })} tabs={TABS.map((s) => ({ value: s, label: s ? t(`status.${s}`) : t("common.all") }))} />
       <FilterBar search={filters.search} onSearch={(search) => setFilters({ search })} searchPlaceholder={t("arap.invoices.searchPlaceholder")} onClear={() => clear()} canClear={Boolean(filters.search)} />
       <DataTable<CreditNote>
@@ -81,7 +81,7 @@ export function CreditNotePage({ id }: { id: string }) {
   if ((!isNew && query.isPending) || invoice.isPending) return <FormSkeleton fields={6} />;
   if (query.isError) return isApiError(query.error) && query.error.code === "NOT_FOUND" ? <EmptyState title={t("arap.credit.notFound")} /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   if (invoice.isError) return <ErrorState error={invoice.error} onRetry={() => invoice.refetch()} />;
-  if (isNew) return <div><PageHeader title={t("arap.credit.newTitle", { number: invoice.data.number ?? "" })} /><CreditNoteForm invoice={invoice.data} note={null} /></div>;
+  if (isNew) return <div><PageHeader icon={FileMinus} title={t("arap.credit.newTitle", { number: invoice.data.number ?? "" })} /><CreditNoteForm invoice={invoice.data} note={null} /></div>;
   return <CreditNoteView note={query.data!} invoice={invoice.data} />;
 }
 
@@ -179,7 +179,7 @@ function CreditNoteView({ note: c, invoice }: { note: CreditNote; invoice: Invoi
   const dp = c.currency === "KHR" ? 0 : 2;
   return (
     <div className="space-y-4" data-testid="credit-note-page" data-status={c.status}>
-      <PageHeader title={title} badge={<StatusBadge status={c.status} />} description={`${c.party_name} · ${t("arap.credit.invoice")}: ${c.invoice_number} · ${t("gl.journal.fields.preparer")}: ${c.preparer_name}`}
+      <PageHeader icon={FileMinus} title={title} badge={<StatusBadge status={c.status} />} description={`${c.party_name} · ${t("arap.credit.invoice")}: ${c.invoice_number} · ${t("gl.journal.fields.preparer")}: ${c.preparer_name}`}
         actions={<>
           {["DRAFT", "REJECTED", "APPROVED"].includes(c.status) && canEdit && <Button size="sm" variant="ghost" onClick={() => cancel.mutate()}><Ban aria-hidden />{t("arap.actions.cancel")}</Button>}
           {c.status === "SUBMITTED" && canApprove && <>

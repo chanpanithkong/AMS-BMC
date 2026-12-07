@@ -1,7 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus } from "lucide-react";
+import { Plus, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DataTable } from "@/components/data/data-table";
 import { FilterBar, StatusTabs, useUrlFilters } from "@/components/data/filters";
@@ -46,6 +46,7 @@ export function PaymentListPage({ side }: { side: DocKind }) {
   return (
     <div className="min-w-0">
       <PageHeader
+        icon={Wallet}
         title={t(`${cfg.ns}.paymentsTitle`)}
         description={t(`${cfg.ns}.paymentsDescription`)}
         actions={<Can permission={side === "AR" ? "ar.receipt.create" : "ap.payment.create"}><Button size="sm" asChild data-testid="new-payment"><AppLink href={`${cfg.paymentPath}/new`}><Plus aria-hidden />{t(`${cfg.ns}.newPayment`)}</AppLink></Button></Can>}

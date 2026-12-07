@@ -1,7 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { ChevronDown, Plus } from "lucide-react";
+import { ArrowLeftRight, ChevronDown, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DataTable } from "@/components/data/data-table";
 import { FilterBar, StatusTabs, useUrlFilters } from "@/components/data/filters";
@@ -65,6 +65,7 @@ export function CashTransactionsPage() {
   return (
     <div className="min-w-0">
       <PageHeader
+        icon={ArrowLeftRight}
         title={t("cb.tx.title")}
         description={t("cb.tx.description")}
         actions={

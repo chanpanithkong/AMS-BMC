@@ -29,8 +29,6 @@ export function useUrlFilters<K extends string>(keys: readonly K[]) {
 
   const setFilters = useCallback(
     (patch: Partial<Record<K, string | null>>) => {
-      // Read the URL at call time, not from this render: a debounced search may fire after another
-      // filter changed, or after the user has already left the page.
       if (typeof window !== "undefined" && window.location.pathname !== pathname) return;
       const next = new URLSearchParams(typeof window !== "undefined" ? window.location.search : serialised);
       for (const [key, value] of Object.entries(patch) as [K, string | null][]) {
@@ -66,7 +64,7 @@ interface FilterBarProps {
   actions?: ReactNode;
 }
 
-/** Search box plus filter controls above a list (SRS NFR-USA-007). */
+/** GMS-BMC elevated FilterBar above list tables (SRS NFR-USA-007). */
 export function FilterBar({ search, onSearch, searchPlaceholder, children, onClear, canClear, actions }: FilterBarProps) {
   const t = useTranslations("data.filters");
   const [text, setText] = useState(search ?? "");
@@ -87,17 +85,20 @@ export function FilterBar({ search, onSearch, searchPlaceholder, children, onCle
   }, [text]);
 
   return (
-    <div className="mb-3 flex flex-wrap items-end gap-2" data-print="hide">
+    <div
+      className="mb-3 flex flex-wrap items-end gap-2.5 rounded-xl border border-border bg-card p-3 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]"
+      data-print="hide"
+    >
       {onSearch && (
         <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute top-2 left-2 size-4 text-muted-foreground" aria-hidden />
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             type="search"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={searchPlaceholder ?? t("search")}
             aria-label={searchPlaceholder ?? t("search")}
-            className="pl-8"
+            className="pl-8.5"
           />
         </div>
       )}
@@ -127,10 +128,15 @@ interface StatusTabsProps {
   label: string;
 }
 
-/** Status tabs above a document list, e.g. Draft / Submitted / Approved / Posted / Reversed (SCR-04). */
+/** GMS-BMC StatusTabs above a document list, e.g. Draft / Submitted / Approved / Posted / Reversed (SCR-04). */
 export function StatusTabs({ tabs, value, onChange, label }: StatusTabsProps) {
   return (
-    <div role="tablist" aria-label={label} className="mb-3 flex gap-1 overflow-x-auto border-b" data-print="hide">
+    <div
+      role="tablist"
+      aria-label={label}
+      className="mb-3 flex gap-1 overflow-x-auto border-b border-border"
+      data-print="hide"
+    >
       {tabs.map((tab) => {
         const selected = tab.value === value;
         return (
@@ -142,7 +148,6 @@ export function StatusTabs({ tabs, value, onChange, label }: StatusTabsProps) {
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.value)}
             onKeyDown={(e) => {
-              // Arrow keys move between tabs, as the tabs pattern expects.
               if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
               const index = tabs.findIndex((x) => x.value === value);
               const next = tabs[(index + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
@@ -151,14 +156,23 @@ export function StatusTabs({ tabs, value, onChange, label }: StatusTabsProps) {
               buttons?.[tabs.indexOf(next)]?.focus();
             }}
             className={cn(
-              "-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap outline-none",
+              "-mb-px flex cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap outline-none transition-colors khmer-safe",
               "focus-visible:ring-2 focus-visible:ring-ring",
-              selected ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              selected
+                ? "border-primary font-semibold text-primary"
+                : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
             )}
           >
             {tab.label}
             {tab.count !== undefined && (
-              <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums">{tab.count}</span>
+              <span
+                className={cn(
+                  "rounded-full px-1.5 py-px text-[11px] font-medium tabular-nums",
+                  selected ? "bg-accent text-primary" : "bg-muted text-muted-foreground",
+                )}
+              >
+                {tab.count}
+              </span>
             )}
           </button>
         );
@@ -186,9 +200,9 @@ export function ExportMenu({ formats = ["pdf", "xlsx", "csv"], onExport, disable
           {t("label")}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="rounded-xl">
         {formats.map((format) => (
-          <DropdownMenuItem key={format} onSelect={() => onExport(format)}>
+          <DropdownMenuItem key={format} onSelect={() => onExport(format)} className="khmer-safe">
             {t(format)}
           </DropdownMenuItem>
         ))}

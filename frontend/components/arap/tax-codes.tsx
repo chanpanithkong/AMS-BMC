@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Plus, Save, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Percent, Plus, Save, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -50,7 +50,7 @@ export function TaxCodesPage() {
   const head = "px-3 py-2 text-left text-xs font-medium text-muted-foreground whitespace-nowrap";
   return (
     <div className="min-w-0">
-      <PageHeader title={t("arap.tax.title")} description={t("arap.tax.description")}
+      <PageHeader icon={Percent} title={t("arap.tax.title")} description={t("arap.tax.description")}
         actions={<Can permission="tax.create"><Button size="sm" asChild><AppLink href="/tax/codes/new"><Plus aria-hidden />{t("arap.tax.new")}</AppLink></Button></Can>} />
       <Disclaimer />
       {query.isPending && <TableSkeleton rows={5} />}
@@ -87,7 +87,7 @@ export function TaxCodePage({ id }: { id: string }) {
   const t = useTranslations();
   const isNew = id === "new";
   const query = useQuery({ queryKey: ["tax-code", id], queryFn: ({ signal }) => taxCodesApi.get(id, signal), enabled: !isNew });
-  if (isNew) return <div><PageHeader title={t("arap.tax.new")} /><Disclaimer /><TaxCodeForm code={null} /></div>;
+  if (isNew) return <div><PageHeader icon={Percent} title={t("arap.tax.new")} /><Disclaimer /><TaxCodeForm code={null} /></div>;
   if (query.isPending) return <FormSkeleton fields={6} />;
   if (query.isError) return isApiError(query.error) && query.error.code === "NOT_FOUND" ? <EmptyState title={t("arap.tax.notFound")} /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   return <TaxCodeView code={query.data} />;
@@ -188,7 +188,7 @@ function TaxCodeView({ code: c }: { code: TaxCode }) {
   });
   return (
     <div className="space-y-4" data-testid="tax-code-page" data-verification={c.verification}>
-      <PageHeader title={`${c.code} · ${nameOf(c)}`} badge={<StatusBadge status={c.verification} />}
+      <PageHeader icon={Percent} title={`${c.code} · ${nameOf(c)}`} badge={<StatusBadge status={c.verification} />}
         actions={canVerify && c.verification !== "VERIFIED" ? <Button size="sm" onClick={() => setVerifying(true)} data-testid="tax-verify"><ShieldCheck aria-hidden />{t("arap.tax.verify")}</Button> : undefined} />
       <Disclaimer />
       {c.verification === "VERIFIED"

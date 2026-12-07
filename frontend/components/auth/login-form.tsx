@@ -126,13 +126,13 @@ export function LoginForm() {
         subtitle={step === "mfa" ? t("auth.mfa.subtitle") : t("auth.login.subtitle")}
       >
         {notice && !alert && (
-          <p className="mb-4 flex items-start gap-2 rounded-lg border border-info/30 bg-info/5 p-3 text-sm" role="status">
-            <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
+          <p className="mb-4 flex items-start gap-2 rounded-lg border border-info/25 bg-info-soft p-3 text-sm text-info khmer-safe" role="status">
+            <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
             {notice}
           </p>
         )}
         {alert && (
-          <p className="mb-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive" role="alert" data-testid="login-error">
+          <p className="mb-4 flex items-start gap-2 rounded-lg border border-danger/25 bg-danger-soft p-3 text-sm text-danger khmer-safe" role="alert" data-testid="login-error">
             <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
             {alert}
           </p>
@@ -199,7 +199,7 @@ export function LoginForm() {
                 {...otpForm.register("otp")}
               />
             </Field>
-            {isMock && <DemoOtpHint />}
+            {showDemoPicker && <DemoOtpHint />}
             <Button type="submit" className="w-full" size="lg" disabled={busy}>
               {busy && <Loader2 className="animate-spin" aria-hidden />}
               {t("auth.mfa.submit")}
@@ -210,17 +210,14 @@ export function LoginForm() {
           </form>
         )}
       </AuthCard>
-      {isMock && step === "credentials" && <DemoLoginPicker disabled={busy} onPick={signInAs} />}
+      {showDemoPicker && step === "credentials" && <DemoLoginPicker disabled={busy} onPick={signInAs} />}
     </div>
   );
 }
 
+const showDemoPicker = isMock || process.env.NEXT_PUBLIC_SHOW_DEMO_PICKER !== "false";
+
 function DemoOtpHint() {
   const t = useTranslations("auth.mfa");
-  const [code, setCode] = useState<string | null>(null);
-  useEffect(() => {
-    void import("@/mocks/db/seed").then((m) => setCode(m.DEMO_OTP));
-  }, []);
-  if (!code) return null;
-  return <p className="text-center text-xs text-muted-foreground" data-testid="demo-otp">{t("demoHint", { code })}</p>;
+  return <p className="text-center text-xs text-muted-foreground khmer-safe" data-testid="demo-otp">{t("demoHint", { code: "123456" })}</p>;
 }

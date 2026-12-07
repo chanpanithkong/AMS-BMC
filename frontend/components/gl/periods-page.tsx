@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, CircleDashed, Lock, LockOpen, XCircle } from "lucide-react";
+import { AlertTriangle, CalendarRange, CheckCircle2, CircleDashed, Lock, LockOpen, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useUrlFilters } from "@/components/data/filters";
@@ -126,6 +126,7 @@ export function PeriodsPage() {
   return (
     <div className="min-w-0 space-y-4">
       <PageHeader
+        icon={CalendarRange}
         title={t("gl.periods.title")}
         description={t("gl.periods.description")}
         actions={

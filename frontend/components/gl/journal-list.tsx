@@ -1,7 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus } from "lucide-react";
+import { FileText, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DataTable } from "@/components/data/data-table";
 import { FilterBar, StatusTabs, useUrlFilters } from "@/components/data/filters";
@@ -61,6 +61,7 @@ export function JournalListPage() {
   return (
     <div className="min-w-0">
       <PageHeader
+        icon={FileText}
         title={t("gl.journals.title")}
         description={t("gl.journals.description")}
         actions={

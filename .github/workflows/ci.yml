@@ -1,0 +1,107 @@
+name: AMS-BMC CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Alembic & SRS Acceptance Suite)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ams
+          POSTGRES_PASSWORD: ams_secret
+          POSTGRES_DB: ams_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U ams -d ams_db"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system PDF & Khmer font libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libpango-1.0-0 \
+            libpangocairo-1.0-0 \
+            libgdk-pixbuf-2.0-0 \
+            libcairo2 \
+            shared-mime-info \
+            fonts-noto-core
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install Python dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+
+      - name: Verify Alembic migrations against PostgreSQL 16
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+asyncpg://ams:ams_secret@localhost:5432/ams_db
+          JWT_SECRET_KEY: ci-jwt-secret-key-minimum-thirty-two-bytes
+        run: python -m alembic upgrade head
+
+      - name: Run SRS acceptance & security test suite
+        working-directory: backend
+        env:
+          JWT_SECRET_KEY: ci-jwt-secret-key-minimum-thirty-two-bytes
+        run: pytest -v
+
+  frontend:
+    name: Frontend (i18n, Lint, Typecheck, Vitest & Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm --dir frontend install --frozen-lockfile
+
+      - name: Check EN/KM translation parity
+        run: pnpm --dir frontend i18n:check
+
+      - name: Run ESLint
+        run: pnpm --dir frontend lint
+
+      - name: Run TypeScript typecheck
+        run: pnpm --dir frontend typecheck
+
+      - name: Run Vitest unit & integration suite
+        run: pnpm --dir frontend test
+
+      - name: Install Playwright Chromium
+        run: pnpm --dir frontend exec playwright install --with-deps chromium
+
+      - name: Run Playwright E2E, axe WCAG 2.2 AA & responsive suite
+        run: pnpm --dir frontend e2e

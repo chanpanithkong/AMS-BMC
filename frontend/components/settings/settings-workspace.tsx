@@ -18,6 +18,7 @@ import {
   Layers,
   Plus,
   Save,
+  Settings,
   ShieldCheck,
   Trash2,
 } from "lucide-react";
@@ -218,25 +219,45 @@ export function SettingsWorkspace({ group }: { group: SettingsGroupId }) {
 
   return (
     <div className="min-w-0 space-y-4" data-testid="settings-workspace" data-group={group}>
-      <PageHeader title={t("settings.title")} description={t("settings.description")} />
+      <PageHeader icon={Settings} title={t("settings.title")} description={t("settings.description")} />
 
-      {/* Top Summary Strip */}
+      {/* GMS-BMC StatCard Summary Strip */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border bg-card p-3.5">
-          <p className="text-xs font-medium text-muted-foreground">{t("settings.kpi.groups")}</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{SETTINGS_GROUPS.length}</p>
+        <div className="rounded-xl border border-border bg-gradient-to-b from-card to-muted/30 p-4 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground khmer-safe">{t("settings.kpi.groups")}</p>
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-primary" aria-hidden>
+              <Layers className="size-4" />
+            </span>
+          </div>
+          <p className="mt-2 text-2xl font-semibold tabular-nums">{SETTINGS_GROUPS.length}</p>
         </div>
-        <div className="rounded-xl border bg-card p-3.5">
-          <p className="text-xs font-medium text-muted-foreground">{t("settings.kpi.pending")}</p>
-          <p className={`mt-1 text-2xl font-semibold tabular-nums ${pendingCount > 0 ? "text-warning" : ""}`}>{pendingCount}</p>
+        <div className="rounded-xl border border-border bg-gradient-to-b from-card to-muted/30 p-4 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground khmer-safe">{t("settings.kpi.pending")}</p>
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-warning-soft text-warning" aria-hidden>
+              <AlertTriangle className="size-4" />
+            </span>
+          </div>
+          <p className={`mt-2 text-2xl font-semibold tabular-nums ${pendingCount > 0 ? "text-warning" : ""}`}>{pendingCount}</p>
         </div>
-        <div className="rounded-xl border bg-card p-3.5">
-          <p className="text-xs font-medium text-muted-foreground">{t("settings.kpi.version")}</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">v{gData?.version ?? 1}</p>
+        <div className="rounded-xl border border-border bg-gradient-to-b from-card to-muted/30 p-4 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground khmer-safe">{t("settings.kpi.version")}</p>
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-info-soft text-info" aria-hidden>
+              <Hash className="size-4" />
+            </span>
+          </div>
+          <p className="mt-2 text-2xl font-semibold tabular-nums">v{gData?.version ?? 1}</p>
         </div>
-        <div className="rounded-xl border bg-card p-3.5">
-          <p className="text-xs font-medium text-muted-foreground">{t("settings.kpi.mode")}</p>
-          <div className="mt-1.5">
+        <div className="rounded-xl border border-border bg-gradient-to-b from-card to-muted/30 p-4 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-xs font-medium text-muted-foreground khmer-safe">{t("settings.kpi.mode")}</p>
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-success-soft text-success" aria-hidden>
+              <ShieldCheck className="size-4" />
+            </span>
+          </div>
+          <div className="mt-2">
             <StatusBadge status={gData?.pending ? "PENDING" : "ACTIVE"} />
           </div>
         </div>
@@ -1193,11 +1214,11 @@ function BackupStatusPanel({
   const t = useTranslations();
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3.5 text-sm">
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-success/25 bg-success-soft p-3.5 text-sm">
         <div className="flex items-center gap-2.5">
-          <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          <CheckCircle2 className="size-5 text-success" aria-hidden />
           <div>
-            <p className="font-semibold">{t("settings.backup.healthy")}</p>
+            <p className="font-semibold text-success khmer-safe">{t("settings.backup.healthy")}</p>
             <p className="text-xs text-muted-foreground">{String(value.schedule ?? "")}</p>
           </div>
         </div>

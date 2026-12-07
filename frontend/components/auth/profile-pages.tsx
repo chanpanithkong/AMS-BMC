@@ -103,6 +103,7 @@ export function MyProfilePage() {
   return (
     <div className="min-w-0 space-y-4" data-testid="profile-page">
       <PageHeader
+        icon={UserRound}
         title={t("profile.title")}
         description={t("profile.description")}
         badge={<StatusBadge status={me.mfa_enabled ? "VERIFIED" : "ACTIVE"} />}
@@ -277,7 +278,7 @@ export function ChangePasswordPage() {
 
   return (
     <div className="min-w-0 space-y-4" data-testid="profile-password-page">
-      <PageHeader title={t("profile.password.title")} description={t("profile.password.description")} />
+      <PageHeader icon={KeyRound} title={t("profile.password.title")} description={t("profile.password.description")} />
       <ProfileTabs />
 
       <form onSubmit={submit} className="max-w-lg space-y-4 rounded-xl border bg-card p-5">
@@ -378,14 +379,14 @@ export function MfaSetupPage() {
 
   return (
     <div className="min-w-0 space-y-4" data-testid="profile-mfa-page">
-      <PageHeader title={t("profile.mfa.title")} description={t("profile.mfa.description")} />
+      <PageHeader icon={ShieldCheck} title={t("profile.mfa.title")} description={t("profile.mfa.description")} />
       <ProfileTabs />
 
-      <section className="max-w-xl space-y-4 rounded-xl border bg-card p-5">
-        <div className="flex items-center justify-between gap-3 rounded-lg border p-3.5">
+      <section className="max-w-xl space-y-4 rounded-xl border border-border bg-card p-5 shadow-[0_1px_2px_0_rgb(0_0_0/0.04)]">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3.5">
           <div className="flex items-center gap-2.5">
             {me.mfa_enabled ? (
-              <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" aria-hidden />
+              <CheckCircle2 className="size-5 text-success" aria-hidden />
             ) : (
               <QrCode className="size-5 text-muted-foreground" aria-hidden />
             )}

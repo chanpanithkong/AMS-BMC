@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Info, Play } from "lucide-react";
+import { Coins, Info, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyState, ErrorState, PageHeader, TableSkeleton } from "@/components/feedback/states";
@@ -51,7 +51,7 @@ export function RevaluationsPage() {
   const shown = current ?? null;
   return (
     <div className="min-w-0 space-y-4" data-testid="revaluations-page">
-      <PageHeader title={t("fxr.title")} description={t("fxr.description")} />
+      <PageHeader icon={Coins} title={t("fxr.title")} description={t("fxr.description")} />
       {canRun && (
         <form className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-3" onSubmit={(e) => { e.preventDefault(); setError(null); preview.mutate(); }}>
           <FormField id="fxr-period" label={t("fxr.period")}>

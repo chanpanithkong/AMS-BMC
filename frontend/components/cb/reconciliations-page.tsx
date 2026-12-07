@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileUp, Plus } from "lucide-react";
+import { FileUp, Plus, Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useUrlFilters } from "@/components/data/filters";
@@ -41,6 +41,7 @@ export function ReconciliationsPage() {
   return (
     <div className="min-w-0">
       <PageHeader
+        icon={Scale}
         title={t("cb.rec.title")}
         description={t("cb.rec.description")}
         actions={

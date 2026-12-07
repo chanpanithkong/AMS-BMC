@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, Info, Printer } from "lucide-react";
+import { ArrowLeftRight, Ban, Info, Printer } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -36,7 +36,7 @@ export function CashTransactionPage({ id }: { id: string }) {
     const type = (CASH_TYPES as string[]).includes(params.get("type") ?? "") ? (params.get("type") as CashTransactionType) : "PAYMENT";
     return (
       <div>
-        <PageHeader title={t("cb.tx.newTitle", { type: t(`cb.type.${type}`) })} />
+        <PageHeader icon={ArrowLeftRight} title={t("cb.tx.newTitle", { type: t(`cb.type.${type}`) })} />
         <CashTransactionForm key={type} transaction={null} type={type} accountId={params.get("account")} />
       </div>
     );
@@ -88,6 +88,7 @@ function TransactionView({ transaction: tx }: { transaction: CashTransaction }) 
     <div className="space-y-4" data-testid="cash-page" data-status={tx.status}>
       <div data-print="hide">
         <PageHeader
+          icon={ArrowLeftRight}
           title={tx.number ? t("cb.tx.titleNo", { type: typeName, number: tx.number }) : t("cb.tx.draftTitle", { type: typeName })}
           badge={<StatusBadge status={tx.status} />}
           description={`${tx.description} · ${t("gl.journal.fields.preparer")}: ${tx.preparer_name}`}

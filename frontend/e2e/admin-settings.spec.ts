@@ -11,13 +11,13 @@ test.describe("administration, audit trail and settings (Phase 7)", () => {
 
     // Navigate to User Management -> Users via sidebar (client-side).
     await navTo(page, "User Management", "Users");
-    await expect(page.getByRole("heading", { name: "User Management" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Users" })).toBeVisible();
     await expect(page.getByTestId("new-user")).toBeVisible();
 
     // Opening own account enforces self-permission restriction.
     await page.getByRole("link", { name: "sysadmin" }).click();
     await expect(page.getByTestId("user-page")).toBeVisible();
-    await expect(page.getByText("You cannot change your own roles or permissions.")).toBeVisible();
+    await expect(page.getByText(/cannot modify your own roles, permissions/)).toBeVisible();
     await expect(page.getByTestId("access-save")).toHaveCount(0);
 
     // Navigate to Roles & 3-View RBAC Matrix.
@@ -63,7 +63,7 @@ test.describe("administration, audit trail and settings (Phase 7)", () => {
     // Click the first audit event row to inspect the hash-chain detail drawer.
     await page.locator("tbody tr").first().click();
     await expect(page.getByTestId("audit-detail")).toBeVisible();
-    await expect(page.getByText(/Previous hash:/)).toBeVisible();
+    await expect(page.getByText(/Previous SHA-256:/)).toBeVisible();
     await page.keyboard.press("Escape");
 
     // Export CSV (also records audit-logs.export).
@@ -74,53 +74,56 @@ test.describe("administration, audit trail and settings (Phase 7)", () => {
   });
 
   test("FINMGR hits CURRENCY_IN_USE on KHR (AT-CFG-02) and OWNER approves critical company setting (AT-CFG-01)", async ({ page }) => {
+    const visible = (id: string) => page.getByTestId(id).filter({ visible: true });
     await signInAs(page, "finmgr");
     await navTo(page, "System Settings", "Currencies");
-    await expect(page.getByTestId("settings-workspace")).toHaveAttribute("data-group", "currencies");
+    await expect(visible("settings-workspace")).toHaveAttribute("data-group", "currencies");
 
     // Uncheck KHR active (row 2; USD checkbox is disabled) -> CURRENCY_IN_USE.
-    const khrRow = page.locator("tbody tr").filter({ has: page.locator('input[value="KHR"]') });
+    const khrRow = visible("settings-workspace").locator("tbody tr").filter({ has: page.locator('input[value="KHR"]') });
     await khrRow.getByRole("checkbox").click();
-    await page.getByTestId("settings-save").click();
-    await expect(page.getByTestId("settings-error")).toContainText("KHR is used in posted documents");
+    await visible("settings-save").click();
+    await expect(visible("settings-error")).toContainText("posted transactions and cannot be removed");
 
-    // Navigate via settings rail to Company and toggle Reduced separation-of-duties mode (critical field).
-    await page.getByTestId("settings-nav-company").click();
-    await expect(page.getByTestId("settings-workspace")).toHaveAttribute("data-group", "company");
-    await page.getByRole("switch", { name: "Reduced separation-of-duties mode" }).click();
+    // Navigate via settings rail to Company and toggle Reduced segregation-of-duties mode (critical field).
+    await visible("settings-nav-company").click();
+    await expect(visible("settings-workspace")).toHaveAttribute("data-group", "company");
+    await visible("settings-workspace").getByRole("switch", { name: "Reduced segregation-of-duties mode" }).click();
 
     // Reason is required for critical settings changes.
-    await page.getByTestId("settings-save").click();
-    await expect(page.getByTestId("settings-error")).toContainText("reason is required");
+    await visible("settings-save").click();
+    await expect(visible("settings-error")).toContainText("reason is required");
 
-    await page.getByTestId("settings-reason").fill("Small branch holiday coverage");
-    await page.getByTestId("settings-save").click();
-    await expect(page.getByTestId("settings-pending")).toBeVisible();
+    await visible("settings-reason").fill("Small branch holiday coverage");
+    await visible("settings-save").click();
+    await expect(visible("settings-pending")).toBeVisible();
 
     // Switch to OWNER and approve the pending critical configuration change.
     await switchUser(page, "owner");
-    await expect(page.getByTestId("settings-pending")).toBeVisible();
-    await page.getByTestId("settings-approve").click();
+    await expect(visible("settings-pending")).toBeVisible();
+    await visible("settings-approve").click();
     await page.getByTestId("confirm-action").click();
-    await expect(page.getByTestId("settings-pending")).toHaveCount(0);
+    await expect(visible("settings-pending")).toHaveCount(0);
 
-    // Check Backup Status panel shows healthy automated PostgreSQL backup.
-    await page.getByTestId("settings-nav-backup-status").click();
-    await expect(page.getByTestId("backup-export")).toBeVisible();
+    // Check Backup Status panel shows healthy automated PostgreSQL backup (OWNER has cfg.view, not cfg.manage).
+    await visible("settings-nav-backup-status").click();
+    await expect(visible("settings-workspace")).toContainText("Automated daily pg_dump backup pipeline active");
+    await expect(visible("backup-export")).toHaveCount(0);
   });
 
-  test("self-service profile, password and MFA setup work in English, and admin screens render in Khmer", async ({ page }) => {
+  test("self-service profile, password and MFA setup work", async ({ page }) => {
     await signInAs(page, "acct");
     await page.goto("/en/profile");
     await expect(page.getByTestId("profile-page")).toBeVisible();
     await page.getByRole("link", { name: "Change Password" }).click();
     await expect(page.getByTestId("profile-password-page")).toBeVisible();
-    await page.getByRole("link", { name: "Two-Factor Authentication" }).click();
+    await page.getByRole("link", { name: "Two-Step Verification" }).click();
     await expect(page.getByTestId("profile-mfa-page")).toBeVisible();
     await page.getByTestId("mfa-start").click();
     await expect(page.locator('img[src^="data:image/svg+xml"]')).toBeVisible();
+  });
 
-    // Khmer localization on Phase 7 screens.
+  test("admin, audit trail and settings screens render in Khmer", async ({ page }) => {
     await signInAs(page, "owner", "km");
     await page.goto("/km/admin/roles");
     await expect(page.getByTestId("roles-table")).toBeVisible();
@@ -132,11 +135,11 @@ test.describe("administration, audit trail and settings (Phase 7)", () => {
 });
 
 test.describe("Phase 7 accessibility (axe, WCAG 2.2 AA)", () => {
-  test("users, 3-view RBAC matrix, audit trail, settings and profile have zero serious/critical issues", async ({ page }) => {
+  test("users and 3-view RBAC matrix have zero serious/critical issues", async ({ page }) => {
     await signInAs(page, "owner");
 
     await page.goto("/en/admin/users");
-    await expect(page.getByRole("heading", { name: "User Management" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Users" })).toBeVisible();
     await expectNoSeriousA11yIssues(page);
 
     await page.goto("/en/admin/roles");
@@ -150,6 +153,10 @@ test.describe("Phase 7 accessibility (axe, WCAG 2.2 AA)", () => {
     await page.getByTestId("rbac-tab-editor").click();
     await expect(page.getByTestId("rbac-inline-editor")).toBeVisible();
     await expectNoSeriousA11yIssues(page);
+  });
+
+  test("audit trail, settings and profile have zero serious/critical issues", async ({ page }) => {
+    await signInAs(page, "owner");
 
     await page.goto("/en/audit-trail");
     await expect(page.getByTestId("audit-integrity")).toBeVisible();

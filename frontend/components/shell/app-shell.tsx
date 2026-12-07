@@ -80,7 +80,7 @@ function IdleWatcher() {
   );
 }
 
-/** Application shell: sidebar, header, breadcrumbs, plus the sign-in and role guards. */
+/** GMS-BMC Floating Canvas Application Shell: tinted sidebar + elevated rounded main canvas. */
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations("shell");
   const status = useSession((s) => s.status);
@@ -109,23 +109,25 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (!allowed) return <SplashScreen />;
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh bg-sidebar">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
       >
         {t("skipToContent")}
       </a>
       <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Header />
-        <div className="border-b px-3 py-2 sm:hidden" data-print="hide">
-          <CompanyBranchSwitcher />
+      <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pr-2">
+        <div className="flex min-h-dvh flex-1 flex-col overflow-x-clip bg-background md:min-h-[calc(100dvh-1rem)] md:rounded-xl md:border md:border-border md:shadow-[0_1px_3px_0_rgb(0_0_0/0.05)]">
+          <Header />
+          <div className="border-b px-3 py-2 sm:hidden" data-print="hide">
+            <CompanyBranchSwitcher />
+          </div>
+          <Breadcrumbs />
+          <main id="main" tabIndex={-1} className="scrollbar-thin min-w-0 flex-1 p-4 outline-none md:px-6 md:py-5" data-print="main">
+            <div className="mx-auto w-full max-w-[1520px]">{children}</div>
+          </main>
         </div>
-        <Breadcrumbs />
-        <main id="main" tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none md:p-6" data-print="main">
-          {children}
-        </main>
       </div>
       <IdleWatcher />
     </div>

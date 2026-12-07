@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertOctagon, CheckCircle2, Info, Printer } from "lucide-react";
+import { AlertOctagon, CheckCircle2, Info, Printer, Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ExportMenu, useUrlFilters } from "@/components/data/filters";
@@ -87,7 +87,7 @@ export function TrialBalancePage() {
   return (
     <div className="min-w-0">
       <div data-print="hide">
-        <PageHeader title={t("gl.tb.title")} description={t("gl.tb.description")} />
+        <PageHeader icon={Scale} title={t("gl.tb.title")} description={t("gl.tb.description")} />
         <div className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border bg-card p-3">
           <DateRangePicker idPrefix="tb-range" value={{ from: params.date_from, to: params.date_to }} onChange={({ from, to }) => setFilters({ from, to })} />
           <label className="space-y-1">

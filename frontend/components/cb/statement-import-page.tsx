@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Download } from "lucide-react";
+import { CheckCircle2, Download, FileUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -101,7 +101,7 @@ export function StatementImportPage() {
 
   return (
     <div className="min-w-0 space-y-4">
-      <PageHeader title={t("cb.import.title")} description={t("cb.import.description")} />
+      <PageHeader icon={FileUp} title={t("cb.import.title")} description={t("cb.import.description")} />
       <ol className="flex flex-wrap gap-2 text-sm" aria-label={t("cb.import.steps.label")}>
         {STEPS.map((s, i) => (
           <li key={s} aria-current={s === step ? "step" : undefined} className={cn("rounded-full border px-3 py-1", s === step ? "border-primary bg-primary/10 font-medium" : "text-muted-foreground")}>

@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, KeyRound, LogOut, Plus, Save, ShieldAlert, Unlock, UserCheck, UserX } from "lucide-react";
+import { AlertTriangle, KeyRound, LogOut, Plus, Save, ShieldAlert, Unlock, UserCheck, Users, UserX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -57,7 +57,7 @@ export function UsersPage() {
   ];
   return (
     <div className="min-w-0">
-      <PageHeader title={t("admin.users.title")} description={t("admin.users.description")}
+      <PageHeader icon={Users} title={t("admin.users.title")} description={t("admin.users.description")}
         actions={<Can permission="users.manage"><Button size="sm" asChild data-testid="new-user"><AppLink href="/admin/users/new"><Plus aria-hidden />{t("admin.users.new")}</AppLink></Button></Can>} />
       <StatusTabs label={t("admin.users.col.status")} value={filters.status} onChange={(status) => setFilters({ status })} tabs={["", "ACTIVE", "INACTIVE", "LOCKED"].map((s) => ({ value: s, label: s ? t(`admin.users.status.${s}`) : t("common.all") }))} />
       <FilterBar search={filters.search} onSearch={(search) => setFilters({ search })} searchPlaceholder={t("admin.users.search")} onClear={() => clear()} canClear={Boolean(filters.role || filters.search)}>
@@ -81,7 +81,7 @@ export function UserPage({ id }: { id: string }) {
   const t = useTranslations();
   const isNew = id === "new";
   const query = useQuery({ queryKey: ["user", id], queryFn: ({ signal }) => adminApi.user(id, signal), enabled: !isNew });
-  if (isNew) return <div><PageHeader title={t("admin.users.new")} /><NewUserForm /></div>;
+  if (isNew) return <div><PageHeader icon={Users} title={t("admin.users.new")} /><NewUserForm /></div>;
   if (query.isPending) return <FormSkeleton fields={8} />;
   if (query.isError) return isApiError(query.error) && query.error.code === "NOT_FOUND" ? <EmptyState title={t("admin.users.notFound")} /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   return <UserView user={query.data} />;
@@ -219,7 +219,7 @@ function UserView({ user: u }: { user: AdminUser }) {
 
   return (
     <div className="space-y-4" data-testid="user-page" data-status={u.status}>
-      <PageHeader title={`${u.full_name} (${u.username})`} badge={<StatusBadge status={u.status === "LOCKED" ? "BLOCKED" : u.status} />} description={u.email}
+      <PageHeader icon={Users} title={`${u.full_name} (${u.username})`} badge={<StatusBadge status={u.status === "LOCKED" ? "BLOCKED" : u.status} />} description={u.email}
         actions={can.manage && !self && <>
           {u.status === "LOCKED" && <Button size="sm" variant="outline" onClick={() => setDialog("unlock")}><Unlock aria-hidden />{t("admin.users.unlock")}</Button>}
           {u.mfa_enabled && <Button size="sm" variant="outline" onClick={() => setDialog("mfa")}><KeyRound aria-hidden />{t("admin.users.resetMfa")}</Button>}

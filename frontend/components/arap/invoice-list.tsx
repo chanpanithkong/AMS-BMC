@@ -1,7 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus } from "lucide-react";
+import { Plus, Receipt } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DataTable } from "@/components/data/data-table";
 import { FilterBar, StatusTabs, useUrlFilters } from "@/components/data/filters";
@@ -55,6 +55,7 @@ export function InvoiceListPage({ kind }: { kind: DocKind }) {
   return (
     <div className="min-w-0">
       <PageHeader
+        icon={Receipt}
         title={t(`${side.ns}.invoicesTitle`)}
         description={t(`${side.ns}.invoicesDescription`)}
         actions={<Can permission={`${side.perm}.create`}><Button size="sm" asChild data-testid="new-invoice"><AppLink href={`${side.invoicePath}/new`}><Plus aria-hidden />{t(`${side.ns}.newInvoice`)}</AppLink></Button></Can>}

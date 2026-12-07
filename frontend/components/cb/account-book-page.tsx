@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Printer, Scale } from "lucide-react";
+import { BookOpen, Plus, Printer, Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useUrlFilters } from "@/components/data/filters";
 import { EmptyState, ErrorState, PageHeader, TableSkeleton } from "@/components/feedback/states";
@@ -47,6 +47,7 @@ export function AccountBookPage({ id }: { id: string }) {
     <div className="min-w-0">
       <div data-print="hide">
         <PageHeader
+          icon={BookOpen}
           title={title}
           description={[account.bank_name, account.account_number, cur].filter(Boolean).join(" · ")}
           actions={

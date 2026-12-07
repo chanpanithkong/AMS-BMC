@@ -10,21 +10,45 @@ import { isPostedState } from "./journal-shared";
 
 /**
  * Printable journal voucher (SRS §15.4): company, number, dates, lines in base currency, totals and
- * signature blocks. Shown only when printing; unposted journals carry a DRAFT watermark.
+ * signature blocks. Supports A4/A5 sizing; unposted journals carry a DRAFT watermark and reprints carry COPY.
  */
-export function JournalVoucher({ journal }: { journal: JournalEntry }) {
+export function JournalVoucher({
+  journal,
+  isCopy = false,
+  paperSize = "A4",
+}: {
+  journal: JournalEntry;
+  isCopy?: boolean;
+  paperSize?: "A4" | "A5";
+}) {
   const t = useTranslations();
   const locale = useAppLocale();
   const format = useFormatters();
   const company = useCurrentCompany();
   const base = company?.base_currency ?? "USD";
   const posted = isPostedState(journal);
-  const cell = "border border-black/40 px-1.5 py-1 align-top";
+  const compact = paperSize === "A5";
+  const watermark = !posted
+    ? t("gl.journal.voucher.draftWatermark")
+    : isCopy
+      ? t("gl.journal.voucher.copyWatermark")
+      : null;
+  const cell = compact
+    ? "border border-black/40 px-1 py-0.5 align-top"
+    : "border border-black/40 px-1.5 py-1 align-top";
   return (
-    <div className="relative hidden text-[10pt] text-black print:block" data-testid="journal-voucher">
-      {!posted && (
-        <span className="pointer-events-none fixed inset-0 flex items-center justify-center text-[96pt] font-bold text-black/10" style={{ transform: "rotate(-30deg)" }}>
-          {t("gl.journal.voucher.draftWatermark")}
+    <div
+      className={`relative hidden text-black print:block ${compact ? "text-[8.5pt]" : "text-[10pt]"}`}
+      data-testid="journal-voucher"
+      data-paper={paperSize.toLowerCase()}
+      data-copy={isCopy}
+    >
+      {watermark && (
+        <span
+          className={`pointer-events-none fixed inset-0 flex items-center justify-center font-bold text-black/10 ${compact ? "text-[64pt]" : "text-[96pt]"}`}
+          style={{ transform: "rotate(-30deg)" }}
+        >
+          {watermark}
         </span>
       )}
       <header className="mb-3 flex justify-between border-b border-black pb-2">
@@ -33,7 +57,14 @@ export function JournalVoucher({ journal }: { journal: JournalEntry }) {
           <p>{company?.name_km}</p>
         </div>
         <div className="text-right">
-          <p className="text-base font-bold">{t("gl.journal.voucher.title")}</p>
+          <div className="flex items-center justify-end gap-2">
+            <p className="text-base font-bold">{t("gl.journal.voucher.title")}</p>
+            {posted && isCopy && (
+              <span className="rounded border border-black px-1.5 py-0.5 text-[8pt] font-bold tracking-wider">
+                {t("gl.journal.voucher.copyBadge")}
+              </span>
+            )}
+          </div>
           <p>{journal.journal_no ?? `${t("gl.journals.draftNo")} · ${journal.reference}`}</p>
           <p>{t(`status.${journal.status}`)} · {t(`gl.type.${journal.type}`)}</p>
         </div>

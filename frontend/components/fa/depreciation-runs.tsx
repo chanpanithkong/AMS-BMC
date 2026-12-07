@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, Play } from "lucide-react";
+import { Ban, Calculator, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useHistoryLabel } from "@/components/cb/use-cash-bank";
@@ -51,7 +51,7 @@ export function DepreciationRunsPage() {
   const head = "px-2 py-2 text-left text-xs font-medium text-muted-foreground whitespace-nowrap";
   return (
     <div className="min-w-0">
-      <PageHeader title={t("fa.runs.title")} description={t("fa.runs.description")} actions={<Button size="sm" variant="outline" asChild><AppLink href="/fixed-assets">{t("fa.title")}</AppLink></Button>} />
+      <PageHeader icon={Calculator} title={t("fa.runs.title")} description={t("fa.runs.description")} actions={<Button size="sm" variant="outline" asChild><AppLink href="/fixed-assets">{t("fa.title")}</AppLink></Button>} />
       {canCreate && (
         <form className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border bg-card p-3" onSubmit={(e) => { e.preventDefault(); setError(null); create.mutate(); }}>
           <FormField id="run-period" label={t("fa.runs.period")}>
@@ -122,7 +122,7 @@ function RunView({ run: r }: { run: DepreciationRun }) {
   const head = "px-2 py-2 text-left text-xs font-medium text-muted-foreground whitespace-nowrap";
   return (
     <div className="space-y-4" data-testid="run-page" data-status={r.status}>
-      <PageHeader title={t("fa.runs.runTitle", { period: r.period_code })} badge={<StatusBadge status={r.status} />} description={`${r.number ?? t("fa.runs.previewLabel")} · ${t("gl.journal.fields.preparer")}: ${r.preparer_name}`}
+      <PageHeader icon={Calculator} title={t("fa.runs.runTitle", { period: r.period_code })} badge={<StatusBadge status={r.status} />} description={`${r.number ?? t("fa.runs.previewLabel")} · ${t("gl.journal.fields.preparer")}: ${r.preparer_name}`}
         actions={<>
           {(r.status === "DRAFT" || r.status === "APPROVED") && can.create && <Button size="sm" variant="ghost" onClick={() => cancel.mutate()}><Ban aria-hidden />{t("arap.actions.cancel")}</Button>}
           {r.status === "DRAFT" && can.approve && <>

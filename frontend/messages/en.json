@@ -219,10 +219,34 @@
       "theme": "Appearance",
       "light": "Light",
       "dark": "Dark",
+      "accent": "Accent",
+      "textSize": "Text size",
+      "sizeSm": "Small",
+      "sizeMd": "Default",
+      "sizeLg": "Large",
+      "sizeXl": "Extra large",
+      "fullscreen": "Full screen",
+      "enterFullscreen": "Enter",
+      "exitFullscreen": "Exit",
+      "display": "Display",
       "changePassword": "Change password",
       "mfa": "Two-step verification",
       "signOut": "Sign out",
       "chaos": "Inject random errors (demo)"
+    },
+    "quickCreate": {
+      "label": "Quick create",
+      "heading": "Quick actions",
+      "journal": "New journal entry",
+      "customerInvoice": "New customer invoice",
+      "supplierInvoice": "New supplier invoice",
+      "expense": "New expense",
+      "cashTx": "New cash / bank entry"
+    },
+    "branchScope": {
+      "title": "Active branch scope",
+      "subtitle": "Filter ledgers, subledgers & widgets",
+      "combined": "Combined multi-branch overview"
     },
     "idle": {
       "title": "Are you still there?",
@@ -260,6 +284,19 @@
       "title": "Sign in as…",
       "hint": "Demo accounts, one per role. Available in mock mode only.",
       "mfaTag": "MFA"
+    },
+    "hero": {
+      "headline": "Run general ledger, receivables, payables, assets, and statutory reports from one place.",
+      "footer": "AMS-SRS-001 v1.0 · Bilingual Multi-Currency Enterprise Accounting Platform",
+      "auditNotice": "Authorised staff only. Sign-in activity, failed attempts, and lockouts are recorded in the immutable audit trail.",
+      "f1Title": "Balanced double-entry & USD / KHR engine",
+      "f1Text": "Database-enforced balanced postings, locked document sequences, and 12-decimal exchange rates.",
+      "f2Title": "Receivables, payables, cash & reconciliation",
+      "f2Text": "Customer invoices, credit notes, supplier 3-way controls, and auto-matched bank statements.",
+      "f3Title": "10-role RBAC, SoD & SHA-256 audit chain",
+      "f3Text": "Segregation-of-duties gates, TOTP two-step verification, and tamper-evident audit logs.",
+      "f4Title": "Fixed assets, budgets & 31 financial reports",
+      "f4Text": "Monthly depreciation runs, department budget alerts, and bilingual Khmer/English exports."
     },
     "forgot": {
       "title": "Reset your password",
@@ -899,6 +936,9 @@
         "copy": "Copy",
         "cancelDraft": "Cancel draft",
         "print": "Print voucher",
+        "printA4": "Print original (A4)",
+        "printA5": "Print voucher (A5)",
+        "printCopy": "Print copy (COPY)",
         "approve": "Approve",
         "reject": "Reject",
         "delegate": "Delegate",
@@ -959,6 +999,8 @@
       "voucher": {
         "title": "Journal voucher",
         "draftWatermark": "DRAFT",
+        "copyWatermark": "COPY",
+        "copyBadge": "COPY / REPRINT",
         "preparedBy": "Prepared by",
         "approvedBy": "Approved by",
         "postedBy": "Posted by",

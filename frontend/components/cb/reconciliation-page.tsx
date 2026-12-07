@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, CheckCircle2, Link2, Lock, Sparkles, Unlink, Wand2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Link2, Lock, Scale, Sparkles, Unlink, Wand2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -150,6 +150,7 @@ function ReconciliationView({ rec }: { rec: Reconciliation }) {
   return (
     <div className="min-w-0 space-y-4" data-testid="reconciliation" data-status={rec.status}>
       <PageHeader
+        icon={Scale}
         title={t("cb.rec.pageTitle", { account: rec.bank_account_name, date: format.date(rec.statement_date) })}
         badge={<StatusBadge status={rec.status} />}
         description={`${t("cb.rec.summary.statementOpening")}: ${format.amount(s.statement_opening, cur, { withCode: true })} · ${t("cb.rec.summary.statementClosing")}: ${format.amount(s.statement_closing, cur, { withCode: true })}`}

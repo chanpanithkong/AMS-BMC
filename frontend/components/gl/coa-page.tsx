@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Lock, Plus } from "lucide-react";
+import { BookOpen, ChevronRight, Lock, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { ExportMenu, FilterBar, useUrlFilters } from "@/components/data/filters";
@@ -170,6 +170,7 @@ export function ChartOfAccountsPage() {
     <div className="min-w-0">
       <UnsavedChangesGuard dirty={dirty} />
       <PageHeader
+        icon={BookOpen}
         title={t("gl.accounts.title")}
         description={t("gl.accounts.description")}
         actions={

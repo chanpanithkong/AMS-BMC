@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus } from "lucide-react";
+import { Coins, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { DataTable } from "@/components/data/data-table";
@@ -58,6 +58,7 @@ export function RatesPage() {
   return (
     <div className="min-w-0">
       <PageHeader
+        icon={Coins}
         title={t("gl.rates.title")}
         description={t("gl.rates.description")}
         actions={

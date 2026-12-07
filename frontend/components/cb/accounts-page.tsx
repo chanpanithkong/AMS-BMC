@@ -85,7 +85,7 @@ export function CashBankAccountsPage() {
   const bank = accounts.filter((a) => a.kind === "BANK");
   return (
     <div className="min-w-0 space-y-6">
-      <PageHeader title={t("cb.accounts.title")} description={t("cb.accounts.description")} />
+      <PageHeader icon={Landmark} title={t("cb.accounts.title")} description={t("cb.accounts.description")} />
       {isPending ? (
         <TableSkeleton columns={6} />
       ) : error ? (

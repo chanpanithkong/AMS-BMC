@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, BarChart3, CopyPlus, Loader2, Plus, Save, Send, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, BarChart3, CopyPlus, Loader2, Plus, Save, Send, Target, Trash2, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -54,7 +54,7 @@ export function BudgetsPage({ id }: { id?: string } = {}) {
   const budget = useQuery({ queryKey: ["budget", current], queryFn: ({ signal }) => budgetsApi.get(current!, signal), enabled: Boolean(current) });
   return (
     <div className="min-w-0" data-testid="budgets-page">
-      <PageHeader title={t("bud.title")} description={t("bud.description")} actions={<Button size="sm" variant="outline" asChild><AppLink href="/reports/budget-vs-actual"><BarChart3 aria-hidden />{t("bud.vsActual")}</AppLink></Button>} />
+      <PageHeader icon={Target} title={t("bud.title")} description={t("bud.description")} actions={<Button size="sm" variant="outline" asChild><AppLink href="/reports/budget-vs-actual"><BarChart3 aria-hidden />{t("bud.vsActual")}</AppLink></Button>} />
       <BudgetUsePanel />
       {versions.isPending ? <TableSkeleton rows={6} /> : versions.isError ? <ErrorState error={versions.error} onRetry={() => versions.refetch()} /> : (
         <>

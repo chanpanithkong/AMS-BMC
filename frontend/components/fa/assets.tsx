@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, ArrowRightLeft, CalendarClock, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, Building2, CalendarClock, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -69,7 +69,7 @@ export function AssetListPage() {
   ];
   return (
     <div className="min-w-0">
-      <PageHeader title={t("fa.title")} description={t("fa.description")}
+      <PageHeader icon={Building2} title={t("fa.title")} description={t("fa.description")}
         actions={<>
           <Button size="sm" variant="outline" asChild><AppLink href="/fixed-assets/depreciation-runs"><CalendarClock aria-hidden />{t("fa.runs.title")}</AppLink></Button>
           <Can permission="fa.create"><Button size="sm" asChild data-testid="new-asset"><AppLink href="/fixed-assets/new"><Plus aria-hidden />{t("fa.new")}</AppLink></Button></Can>
@@ -96,7 +96,7 @@ export function AssetPage({ id }: { id: string }) {
   const t = useTranslations();
   const isNew = id === "new";
   const query = useQuery({ queryKey: ["asset", id], queryFn: ({ signal }) => assetsApi.get(id, signal), enabled: !isNew });
-  if (isNew) return <div><PageHeader title={t("fa.new")} /><AssetForm asset={null} /></div>;
+  if (isNew) return <div><PageHeader icon={Building2} title={t("fa.new")} /><AssetForm asset={null} /></div>;
   if (query.isPending) return <FormSkeleton fields={8} />;
   if (query.isError) return isApiError(query.error) && query.error.code === "NOT_FOUND" ? <EmptyState title={t("fa.notFound")} /> : <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   return <AssetView asset={query.data} />;
@@ -274,7 +274,7 @@ function AssetView({ asset: a }: { asset: FixedAsset }) {
 
   return (
     <div className="space-y-4" data-testid="asset-page" data-status={a.status}>
-      <PageHeader title={`${a.tag} · ${local(a)}`} badge={<StatusBadge status={a.status} />} description={`${local({ name: a.category_name, name_km: a.category_name_km })} · ${a.source.number ?? t(`fa.source.${a.source.type}`)}`}
+      <PageHeader icon={Building2} title={`${a.tag} · ${local(a)}`} badge={<StatusBadge status={a.status} />} description={`${local({ name: a.category_name, name_km: a.category_name_km })} · ${a.source.number ?? t(`fa.source.${a.source.type}`)}`}
         actions={<>
           {inUse && can.edit && <Button size="sm" variant="outline" onClick={() => setDialog("transfer")} data-testid="asset-transfer"><ArrowRightLeft aria-hidden />{t("fa.actions.transfer")}</Button>}
           {inUse && can.edit && <Button size="sm" variant="outline" onClick={() => setDialog("dispose")} data-testid="asset-dispose"><Trash2 aria-hidden />{t("fa.actions.dispose")}</Button>}

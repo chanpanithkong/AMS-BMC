@@ -98,12 +98,21 @@ export const authHandlers = [
     return HttpResponse.json(toSession(user, session));
   }),
 
-  publicRoute("post", "/auth/refresh", () => {
-    const [userId, sessionId] = (recallSession() ?? "").split("|");
+  publicRoute("post", "/auth/refresh", ({ request }) => {
+    const recalled = recallSession();
+    const [userId, sessionId] = (recalled ?? "").split("|");
     const user = db().users.find((u) => u.id === userId);
-    const session = db().sessions.find((s) => s.id === sessionId && s.user_id === userId);
+    if (!user || !sessionId || user.status !== "ACTIVE") return fail(401, "NOT_AUTHENTICATED", "No active session.");
+    let session = db().sessions.find((s) => s.id === sessionId && s.user_id === userId);
+    // After a full browser reload, the in-memory mock DB re-seeds while sessionStorage keeps the marker.
+    if (!session && memorySession === null) {
+      const at = new Date().toISOString();
+      session = { id: sessionId, user_id: user.id, created_at: at, last_activity_at: at, device: request.headers.get("User-Agent") || "Browser", ip: "127.0.0.1", current: false };
+      db().sessions.push(session);
+      memorySession = recalled;
+    }
     // Revoked sessions and deactivated users cannot refresh (FR-AUTH-002, AT-AUTH-02).
-    if (!user || !session || user.status !== "ACTIVE") return fail(401, "NOT_AUTHENTICATED", "No active session.");
+    if (!session) return fail(401, "NOT_AUTHENTICATED", "No active session.");
     return HttpResponse.json(toSession(user, session.id));
   }),
 

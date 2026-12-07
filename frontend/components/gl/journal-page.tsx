@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Ban, Copy, Info, Printer, RotateCcw, Undo2, XCircle } from "lucide-react";
+import { Ban, ChevronDown, Copy, FileText, Info, Printer, RotateCcw, Undo2, XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -11,6 +11,7 @@ import { AttachmentPanel } from "@/components/files/attachments";
 import { useErrorToast } from "@/components/forms/field";
 import { JournalLineGrid } from "@/components/finance/journal-line-grid";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ApprovalTimeline, HistoryPanel, SoDIndicator } from "@/components/workflow/approval";
 import { StatusBadge } from "@/components/workflow/status-badge";
@@ -63,7 +64,7 @@ export function JournalPage({ id }: { id: string }) {
     if (copyId && copy.isPending) return <FormSkeleton />;
     return (
       <div>
-        <PageHeader title={t("gl.journal.newTitle")} />
+        <PageHeader icon={FileText} title={t("gl.journal.newTitle")} />
         <JournalEditor key={copyId ?? "new"} journal={null} copyFrom={copy.data ?? null} />
       </div>
     );
@@ -81,6 +82,16 @@ function JournalView({ journal }: { journal: JournalEntry }) {
   const errorToast = useErrorToast();
   const userId = useSession((s) => s.user?.id);
   const [dialog, setDialog] = useState<JournalDialog>(null);
+  const [printOpts, setPrintOpts] = useState<{ paperSize: "A4" | "A5"; isCopy: boolean }>({ paperSize: "A4", isCopy: false });
+
+  const printVoucher = (paperSize: "A4" | "A5", isCopy: boolean) => {
+    setPrintOpts({ paperSize, isCopy });
+    document.documentElement.dataset.paper = paperSize.toLowerCase();
+    requestAnimationFrame(() => {
+      window.print();
+      delete document.documentElement.dataset.paper;
+    });
+  };
   const can = {
     edit: usePermission("gl.journal.edit"),
     submit: usePermission("gl.journal.submit"),
@@ -123,12 +134,32 @@ function JournalView({ journal }: { journal: JournalEntry }) {
     <div className="space-y-4" data-testid="journal-page" data-status={journal.status}>
       <div data-print="hide">
         <PageHeader
+          icon={FileText}
           title={title}
           badge={<span className="flex items-center gap-1.5"><StatusBadge status={journal.status} /><span className="rounded-md border px-1.5 py-0.5 text-xs">{t(`gl.type.${journal.type}`)}</span></span>}
           description={`${journal.description} · ${t("gl.journal.fields.preparer")}: ${journal.preparer_name}`}
           actions={
             <>
-              <Button size="sm" variant="ghost" onClick={() => window.print()}><Printer aria-hidden />{t("gl.journal.actions.print")}</Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" variant="ghost" data-testid="print-voucher">
+                    <Printer aria-hidden />{t("gl.journal.actions.print")}<ChevronDown aria-hidden />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => printVoucher("A4", false)} data-testid="print-voucher-a4">
+                    {t("gl.journal.actions.printA4")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => printVoucher("A5", false)} data-testid="print-voucher-a5">
+                    {t("gl.journal.actions.printA5")}
+                  </DropdownMenuItem>
+                  {posted && (
+                    <DropdownMenuItem onSelect={() => printVoucher("A4", true)} data-testid="print-voucher-copy">
+                      {t("gl.journal.actions.printCopy")}
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
               {can.create && journal.type !== "SYSTEM" && (
                 <Button size="sm" variant="ghost" onClick={() => { router.push(`/accounting/journals/new?copy=${journal.id}`); toast.info(t("gl.journal.toast.copied")); }}>
                   <Copy aria-hidden />{t("gl.journal.actions.copy")}
@@ -227,7 +258,7 @@ function JournalView({ journal }: { journal: JournalEntry }) {
         </aside>
       </div>
 
-      <JournalVoucher journal={journal} />
+      <JournalVoucher journal={journal} isCopy={printOpts.isCopy} paperSize={printOpts.paperSize} />
       <JournalDialogs journal={journal} open={dialog} onOpenChange={setDialog} onUpdated={update} />
     </div>
   );

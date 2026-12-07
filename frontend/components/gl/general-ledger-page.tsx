@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Printer, X } from "lucide-react";
+import { BookOpen, Printer, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Fragment } from "react";
 import { ExportMenu, useUrlFilters } from "@/components/data/filters";
@@ -69,7 +69,7 @@ export function GeneralLedgerPage() {
   return (
     <div className="min-w-0">
       <div data-print="hide">
-        <PageHeader title={t("gl.ledger.title")} description={t("gl.ledger.description")} />
+        <PageHeader icon={BookOpen} title={t("gl.ledger.title")} description={t("gl.ledger.description")} />
         <div className="mb-4 space-y-3 rounded-xl border bg-card p-3">
           <div className="space-y-1.5">
             <p className="text-xs font-medium text-muted-foreground">{t("gl.ledger.accounts")}</p>

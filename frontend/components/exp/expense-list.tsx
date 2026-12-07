@@ -1,7 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { Plus } from "lucide-react";
+import { Plus, Receipt } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { DataTable } from "@/components/data/data-table";
 import { FilterBar, StatusTabs, useUrlFilters } from "@/components/data/filters";
@@ -49,6 +49,7 @@ export function ExpenseListPage() {
   return (
     <div className="min-w-0">
       <PageHeader
+        icon={Receipt}
         title={t("exp.title")}
         description={t("exp.description")}
         actions={<Can permission="exp.create"><Button size="sm" asChild data-testid="new-expense"><AppLink href="/expenses/new"><Plus aria-hidden />{t("exp.new")}</AppLink></Button></Can>}

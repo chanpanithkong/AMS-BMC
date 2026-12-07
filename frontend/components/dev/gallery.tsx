@@ -1,6 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
+import { Layers } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { DataTable } from "@/components/data/data-table";
 import { ExportMenu, FilterBar, StatusTabs, useUrlFilters } from "@/components/data/filters";
@@ -106,7 +107,7 @@ export function ComponentGallery() {
 
   return (
     <div className="min-w-0 space-y-4">
-      <PageHeader title="Component gallery" description="Reusable finance, data, workflow and file components (developer page)." />
+      <PageHeader icon={Layers} title="Component gallery" description="Reusable finance, data, workflow and file components (developer page)." />
       <UnsavedChangesGuard dirty={dirty} />
 
       <div className="grid gap-4 lg:grid-cols-2">
